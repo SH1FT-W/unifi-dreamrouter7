@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.1 – 03.12.2026
+
 - Compatibility: ready for Home Assistant 2026.12. Re-authenticating, reconfiguring or adding the router again under a new address saves the new data and leaves the reload to the integration itself, so it no longer logs "has an update listener and should use it for scheduling a reload" and the entry reloads once instead of twice. An entry that is not running, for example after a failed login, is still started again right away.
 - Compatibility: device information is built the way Home Assistant 2026.12 expects, so it no longer logs deprecation warnings about device infos being dataclasses (they would stop working in Home Assistant 2027.12).
 
