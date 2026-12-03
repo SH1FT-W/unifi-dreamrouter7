@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from typing import Any
 
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
@@ -25,24 +26,38 @@ def hub_identifier(coordinator: UdrCoordinator) -> tuple[str, str]:
     return (DOMAIN, entry_key(coordinator.config_entry))
 
 
+def _device_info(fields: dict[str, Any]) -> DeviceInfo:
+    """DeviceInfo in one go: up to HA 2026.11 a TypedDict, since 2026.12 a dataclass where setting items afterwards
+    is deprecated (stops working in 2027.12). Typed loosely because both are built from keyword arguments."""
+    factory: Callable[..., DeviceInfo] = DeviceInfo
+    return factory(**fields)
+
+
 def device_info(coordinator: UdrCoordinator, device: Device) -> DeviceInfo:
-    """Gerät in HA: das Gateway ist der Hub, alle anderen hängen per via_device darunter."""
+    """Device in HA: the gateway is the hub, all others hang below it via via_device."""
     hub = device.is_gateway
-    info = DeviceInfo(
-        identifiers={hub_identifier(coordinator) if hub else (DOMAIN, device.mac)},
-        connections={(dr.CONNECTION_NETWORK_MAC, device.mac)},
-        manufacturer=MANUFACTURER,
-        name=device.name,
-        model=device.shortname,
-        model_id=device.model,
-        serial_number=str(device.raw.get("serial") or "") or None,
-        sw_version=device.version or None,
-    )
+    fields: dict[str, Any] = {
+        "identifiers": {hub_identifier(coordinator) if hub else (DOMAIN, device.mac)},
+        "connections": {(dr.CONNECTION_NETWORK_MAC, device.mac)},
+        "manufacturer": MANUFACTURER,
+        "name": device.name,
+        "model": device.shortname,
+        "model_id": device.model,
+        "serial_number": str(device.raw.get("serial") or "") or None,
+        "sw_version": device.version or None,
+    }
     if hub:
-        info["configuration_url"] = f"https://{coordinator.client.host}/network/{coordinator.client.site}/dashboard"
+        fields["configuration_url"] = f"https://{coordinator.client.host}/network/{coordinator.client.site}/dashboard"
     elif coordinator.device_id:
-        info["via_device_id"] = coordinator.device_id
-    return info
+        fields["via_device_id"] = coordinator.device_id
+    return _device_info(fields)
+
+
+def registry_kwargs(info: DeviceInfo) -> dict[str, Any]:
+    """Set fields of a DeviceInfo for device_registry.async_get_or_create: a dataclass with as_dict() since HA
+    2026.12 (unpacking it is deprecated, 2027.12), a plain dict before."""
+    as_dict = getattr(info, "as_dict", None)
+    return as_dict() if callable(as_dict) else dict(info)
 
 
 def hub_device_info(coordinator: UdrCoordinator) -> DeviceInfo:
@@ -53,15 +68,15 @@ def hub_device_info(coordinator: UdrCoordinator) -> DeviceInfo:
 
 
 def client_device_info(coordinator: UdrCoordinator, mac: str) -> DeviceInfo:
-    """Gerät eines ausgewählten Clients, über die MAC (dort hängt HA auch den device_tracker an)."""
+    """Device of a chosen client, by its MAC (HA attaches the device_tracker there too)."""
     client = coordinator.data.clients.get(mac) or coordinator.data.known_clients.get(mac)
-    info = DeviceInfo(
-        connections={(dr.CONNECTION_NETWORK_MAC, mac)},
-        name=client.display_name if client else mac,
-    )
+    fields: dict[str, Any] = {
+        "connections": {(dr.CONNECTION_NETWORK_MAC, mac)},
+        "name": client.display_name if client else mac,
+    }
     if coordinator.device_id:
-        info["via_device_id"] = coordinator.device_id
-    return info
+        fields["via_device_id"] = coordinator.device_id
+    return _device_info(fields)
 
 
 class UdrEntity(CoordinatorEntity[UdrCoordinator]):

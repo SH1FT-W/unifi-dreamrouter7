@@ -139,7 +139,8 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
             error, mac, name = await validate(self.hass, data, verify_ssl=options[CONF_VERIFY_SSL])
             if error is None and mac:
                 await self.async_set_unique_id(mac)
-                self._abort_if_unique_id_configured(updates={CONF_HOST: data[CONF_HOST]})
+                # A running entry reloads for the new address through its update listener
+                self._abort_if_unique_id_configured(updates={CONF_HOST: data[CONF_HOST]}, reload_on_update=False)
                 return self.async_create_entry(title=name, data=data, options=options)
             errors["base"] = error or "unknown"
         defaults = user_input or {}
@@ -157,6 +158,19 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    def _save_and_abort(self, entry: ConfigEntry, data: dict[str, Any]) -> ConfigFlowResult:
+        """Store new data; the update listener of a running entry reloads it.
+
+        Home Assistant 2026.12 no longer lets a flow reload an entry that has an update listener. The flow reloads
+        only where the listener does not: the entry is not running (setup failed, e.g. with the old password) or the
+        data stays the same (saving again as a retry).
+        """
+        reload = entry.state is not ConfigEntryState.LOADED or dict(entry.data) == data
+        result = self.async_update_and_abort(entry, data=data)
+        if reload:
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        return result
+
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()
 
@@ -170,7 +184,7 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
             if error is None:
                 await self.async_set_unique_id(mac)
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
-                return self.async_update_reload_and_abort(entry, data=data)
+                return self._save_and_abort(entry, data)
             errors["base"] = error
         return self.async_show_form(
             step_id="reauth_confirm",
@@ -196,7 +210,7 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
             if error is None:
                 await self.async_set_unique_id(mac)
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
-                return self.async_update_reload_and_abort(entry, data=data)
+                return self._save_and_abort(entry, data)
             errors["base"] = error
         current = user_input or entry.data
         return self.async_show_form(

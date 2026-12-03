@@ -17,7 +17,7 @@ from yarl import URL
 
 from custom_components.udr7 import create_client
 from custom_components.udr7.api import UdrError
-from custom_components.udr7.const import DOMAIN
+from custom_components.udr7.const import CONF_TRACKED_CLIENTS, DOMAIN
 
 from .conftest import AP, BASE, ENTRY_DATA, GW, PHONE, SW
 
@@ -37,6 +37,24 @@ async def test_devices(hass: HomeAssistant, setup: MockConfigEntry) -> None:
         assert sub is not None and sub.name == name and sub.via_device_id == hub.id
     phone = devices.async_get_device_by_connection((dr.CONNECTION_NETWORK_MAC, PHONE), setup.entry_id)
     assert phone is not None and phone.name == "Example Phone"
+
+
+async def test_device_info_not_used_as_dict(hass: HomeAssistant, router: AiohttpClientMocker) -> None:
+    """HA 2026.12 turned DeviceInfo into a dataclass: setting or unpacking items is deprecated (breaks in 2027.12)."""
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=GW, data=ENTRY_DATA, options={CONF_TRACKED_CLIENTS: [PHONE]}, title="Dream Router 7"
+    )
+    entry.add_to_hass(hass)
+    with patch.object(dr, "report_usage", wraps=dr.report_usage) as report:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert not [c for c in report.call_args_list if "device infos are dataclasses" in str(c.args[0])]
+    devices = dr.async_get(hass)
+    hub = devices.async_get_device_by_identifier((DOMAIN, GW), entry.entry_id)
+    assert hub is not None and hub.configuration_url == "https://192.0.2.1/network/default/dashboard"
+    phone = devices.async_get_device_by_connection((dr.CONNECTION_NETWORK_MAC, PHONE), entry.entry_id)
+    assert phone is not None and phone.via_device_id == hub.id
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_network_sensors(hass: HomeAssistant, setup: MockConfigEntry) -> None:

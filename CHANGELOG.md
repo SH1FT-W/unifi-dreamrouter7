@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Compatibility: ready for Home Assistant 2026.12. Re-authenticating, reconfiguring or adding the router again under a new address saves the new data and leaves the reload to the integration itself, so it no longer logs "has an update listener and should use it for scheduling a reload" and the entry reloads once instead of twice. An entry that is not running, for example after a failed login, is still started again right away.
+- Compatibility: device information is built the way Home Assistant 2026.12 expects, so it no longer logs deprecation warnings about device infos being dataclasses (they would stop working in Home Assistant 2027.12).
+
 ## 26.11.10 – 26.11.2026
 
 - Fixed: A single slow or failed poll (a timeout, or HTTP 502/503 while UniFi OS is busy) no longer makes every entity unavailable for 15 to 20 seconds. The last values stay until three polls in a row fail, so automations on state changes (such as a WAN IP change) no longer fire on these blips. Refs #4

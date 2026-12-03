@@ -6,7 +6,7 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import aiohttp
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
@@ -218,3 +218,58 @@ async def test_options_while_setup_retries(hass: HomeAssistant, aioclient_mock: 
     assert result["type"] is FlowResultType.FORM
     selector = next(v for k, v in result["data_schema"].schema.items() if k == "tracked_clients")
     assert [o["value"] for o in selector.config["options"]] == [PHONE]
+
+
+async def test_reauth_leaves_reload_to_update_listener(
+    hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """HA 2026.12: a flow must not reload an entry that has an update listener; the listener reloads it once."""
+    coordinator = setup.runtime_data
+    result = await setup.start_reauth_flow(hass)
+    mock_router(aioclient_mock)
+    with patch.object(
+        hass.config_entries, "async_schedule_reload", wraps=hass.config_entries.async_schedule_reload
+    ) as reload:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"username": "ha-user", "password": "neu"}
+        )
+        await hass.async_block_till_done()
+    assert result["reason"] == "reauth_successful"
+    reload.assert_not_called()
+    assert setup.state is ConfigEntryState.LOADED
+    assert setup.runtime_data is not coordinator  # reloaded by the listener
+    await hass.config_entries.async_unload(setup.entry_id)
+
+
+async def test_reauth_reloads_entry_whose_setup_failed(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Without a running entry there is no update listener: the flow itself starts the setup again."""
+    mock_router(aioclient_mock, login_status=403)
+    entry = MockConfigEntry(domain=DOMAIN, title="Dream Router 7", unique_id=GW, data=ENTRY_DATA)
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    flow = next(f for f in hass.config_entries.flow.async_progress() if f["context"]["source"] == "reauth")
+    mock_router(aioclient_mock)
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"username": "ha-user", "password": "neu"})
+    await hass.async_block_till_done()
+    assert result["reason"] == "reauth_successful"
+    assert entry.state is ConfigEntryState.LOADED
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_reconfigure_unchanged_reloads(
+    hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Saving the same data changes nothing, so no listener fires; the entry still reloads (a retry)."""
+    coordinator = setup.runtime_data
+    result = await setup.start_reconfigure_flow(hass)
+    mock_router(aioclient_mock)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], ENTRY_DATA)
+    await hass.async_block_till_done()
+    assert result["reason"] == "reconfigure_successful"
+    assert setup.state is ConfigEntryState.LOADED
+    assert setup.runtime_data is not coordinator
+    await hass.config_entries.async_unload(setup.entry_id)
