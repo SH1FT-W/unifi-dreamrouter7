@@ -35,7 +35,7 @@ It is developed and tested on a Dream Router 7 with a U7 Lite and a USW Flex 2.5
 
 Both can run side by side while you move automations over. Coming from **UniFi Network Plus**, remove it first: the network values take over its entity IDs, so dashboards, history and statistics continue.
 
-**New in 26.11:** an event for every new device on the network, internet outages today with the last one, and a write-only WiFi password. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** names in French, Dutch, Spanish and Italian, setup takes the router address as copied from the browser (also with a port), and clients can be typed in by MAC address in any common form. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -54,7 +54,7 @@ You need a **local** UniFi OS account with admin rights in UniFi Network. UI acc
 
 | Option | Meaning |
 |:--|:--|
-| Clients | Clients that get presence, internet access, reconnect and throughput |
+| Clients | Clients that get presence, internet access, reconnect and throughput. A client missing from the list can be typed in by its MAC address |
 | Away after | A client counts as home this long after its last contact (phones sleep on WiFi), 300 s by default |
 | Automatic speed test every | Interval of the automatic speed test switch, 60 minutes by default |
 | Contracted download, upload | The speed you pay for; 0 = no comparison |
