@@ -12,7 +12,7 @@
           "verify_ssl": "Zertifikat prüfen"
         },
         "data_description": {
-          "host": "IP-Adresse oder Hostname des Dream Routers.",
+          "host": "IP-Adresse oder Hostname des Dream Routers, zum Beispiel 192.168.1.1. Eine aus dem Browser kopierte Adresse (https://…) geht auch.",
           "username": "Lokales UniFi-OS-Konto mit Admin-Rechten in UniFi Network.",
           "site": "Site in UniFi Network, „default“, wenn du sie nicht umbenannt hast.",
           "verify_ssl": "Standardmäßig aus: UniFi OS nutzt ein selbstsigniertes Zertifikat. Die Integration merkt sich das Zertifikat, das der Router bei der Einrichtung zeigt, und akzeptiert danach nur dieses. Nur einschalten, wenn der Router ein Zertifikat einer vertrauenswürdigen Stelle hat."
@@ -24,6 +24,10 @@
         "data": {
           "username": "Benutzername",
           "password": "Passwort"
+        },
+        "data_description": {
+          "username": "Lokales UniFi-OS-Konto mit Admin-Rechten in UniFi Network.",
+          "password": "Passwort dieses Kontos."
         }
       },
       "discovery_confirm": {
@@ -45,6 +49,12 @@
           "username": "Benutzername",
           "password": "Passwort",
           "site": "Site"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des Dream Routers, zum Beispiel 192.168.1.1. Eine aus dem Browser kopierte Adresse (https://…) geht auch.",
+          "username": "Lokales UniFi-OS-Konto mit Admin-Rechten in UniFi Network.",
+          "password": "Passwort dieses Kontos.",
+          "site": "Site in UniFi Network, „default“, wenn du sie nicht umbenannt hast."
         }
       }
     },

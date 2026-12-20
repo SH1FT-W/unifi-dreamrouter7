@@ -65,6 +65,27 @@ async def test_user_flow_device_errors(
     assert result["errors"] == {"base": error}
 
 
+@pytest.mark.parametrize("typed", [f"https://{HOST}", f" {HOST}/ ", f"HTTPS://{HOST}/network/default/dashboard"])
+async def test_user_flow_host_as_url(hass: HomeAssistant, router: AiohttpClientMocker, typed: str) -> None:
+    """The address copied from the browser (with https:// or a path) is reduced to the host name."""
+    result = await hass.config_entries.flow.async_configure(await _start(hass), {**ENTRY_DATA, "host": typed})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["host"] == HOST
+    assert [c for c in router.mock_calls if str(c[1]) == f"{BASE}/api/auth/login"]
+
+
+async def test_reconfigure_host_as_url(
+    hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    result = await setup.start_reconfigure_flow(hass)
+    mock_router(aioclient_mock)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**ENTRY_DATA, "host": f"{BASE}/"})
+    assert result["reason"] == "reconfigure_successful"
+    assert setup.data["host"] == HOST
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(setup.entry_id)
+
+
 async def test_already_configured_updates_host(hass: HomeAssistant, router: AiohttpClientMocker) -> None:
     entry = MockConfigEntry(domain=DOMAIN, unique_id=GW, data={**ENTRY_DATA, "host": "192.0.2.99"})
     entry.add_to_hass(hass)

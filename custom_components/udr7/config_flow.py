@@ -40,9 +40,21 @@ from .const import (
 _PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
 
 
+def _host(value: str) -> str:
+    """Host name or IP from the form; an address copied from the browser loses scheme and path.
+
+    The client builds https://<host>/... itself and reads the certificate from <host>:443, so "https://192.0.2.1/"
+    would otherwise fail as "cannot connect"."""
+    host = value.strip()
+    if "://" in host:
+        host = host.split("://", 1)[1]
+    return host.split("/", 1)[0].strip()
+
+
 def _split(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Zugangsdaten (entry.data) und Optionen (entry.options) aus einer Formulareingabe trennen."""
+    """Separate credentials (entry.data) and options (entry.options) of a form input."""
     data = dict(user_input)
+    data[CONF_HOST] = _host(str(data[CONF_HOST]))
     verify = bool(data.pop(CONF_VERIFY_SSL, False))
     return data, {CONF_VERIFY_SSL: verify}
 
@@ -203,8 +215,8 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            data = {**entry.data, **user_input}
-            # Neue Adresse oder neu aufgesetzter Router: Zertifikat neu merken
+            data = {**entry.data, **user_input, CONF_HOST: _host(str(user_input[CONF_HOST]))}
+            # New address or newly set up router: remember the certificate again
             data.pop(CONF_FINGERPRINT, None)
             error, mac, _name = await validate(self.hass, data, verify_ssl=verify_ssl_option(entry))
             if error is None:

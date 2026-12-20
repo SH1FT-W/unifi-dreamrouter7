@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed: Setup and Reconfigure accept the router address as copied from the browser, for example `https://192.168.1.1/` or a link to the Network dashboard. Before, the scheme and path were kept and setup failed with "The router does not answer".
+- Changed: Re-authenticating and Reconfigure explain their fields like the first setup does.
+
 ## 26.12.1 – 03.12.2026
 
 - Compatibility: ready for Home Assistant 2026.12. Re-authenticating, reconfiguring or adding the router again under a new address saves the new data and leaves the reload to the integration itself, so it no longer logs "has an update listener and should use it for scheduling a reload" and the entry reloads once instead of twice. An entry that is not running, for example after a failed login, is still started again right away.
