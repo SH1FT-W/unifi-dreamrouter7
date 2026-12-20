@@ -43,8 +43,8 @@ _PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.Text
 def _host(value: str) -> str:
     """Host name or IP from the form; an address copied from the browser loses scheme and path.
 
-    The client builds https://<host>/... itself and reads the certificate from <host>:443, so "https://192.0.2.1/"
-    would otherwise fail as "cannot connect"."""
+    The client builds https://<host>/... itself and reads the certificate from the same host and port (443 unless
+    given, e.g. "192.0.2.1:8443"), so "https://192.0.2.1/" would otherwise fail as "cannot connect"."""
     host = value.strip()
     if "://" in host:
         host = host.split("://", 1)[1]

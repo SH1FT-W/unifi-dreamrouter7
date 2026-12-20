@@ -23,6 +23,7 @@ import time
 from typing import Any
 
 import aiohttp
+from yarl import URL
 
 from .const import HTTP_TIMEOUT
 
@@ -56,6 +57,15 @@ class UdrCertificateError(UdrError):
     def __init__(self, fingerprint: str) -> None:
         super().__init__("certificate changed")
         self.fingerprint = fingerprint
+
+
+def host_and_port(host: str) -> tuple[str, int]:
+    """Host name and TLS port of the host field: "192.0.2.1:8443" or "[2001:db8::1]:8443" keep their port, else 443."""
+    try:
+        url = URL(f"https://{host}")
+    except ValueError:
+        return host, 443
+    return url.host or host, url.port or 443
 
 
 def format_fingerprint(fingerprint: str) -> str:
@@ -711,7 +721,7 @@ class UdrClient:
         """SHA-256 des Zertifikats, das der Router gerade zeigt (ohne Prüfung gelesen, nur zum Merken)."""
         try:
             async with asyncio.timeout(HTTP_TIMEOUT):
-                _reader, writer = await asyncio.open_connection(self.host, 443, ssl=context)
+                _reader, writer = await asyncio.open_connection(*host_and_port(self.host), ssl=context)
         except (TimeoutError, OSError) as err:
             raise UdrError(f"cannot connect: {_reason(err)}") from err
         try:

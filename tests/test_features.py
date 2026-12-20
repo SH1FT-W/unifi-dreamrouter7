@@ -149,6 +149,28 @@ async def test_read_fingerprint_from_tls() -> None:
     writer.close.assert_called_once()
 
 
+@pytest.mark.parametrize(
+    ("host", "expected"),
+    [
+        ("192.0.2.1", ("192.0.2.1", 443)),
+        ("192.0.2.1:8443", ("192.0.2.1", 8443)),
+        ("unifi.example:8443", ("unifi.example", 8443)),
+        ("[2001:db8::1]:8443", ("2001:db8::1", 8443)),
+        ("[2001:db8::1]", ("2001:db8::1", 443)),
+        ("2001:db8::1", ("2001:db8::1", 443)),
+    ],
+)
+async def test_read_fingerprint_uses_port_from_host(host: str, expected: tuple[str, int]) -> None:
+    """A port in the host field (UniFi OS behind 8443) is also used for the certificate, not a fixed 443."""
+    writer = MagicMock()
+    writer.get_extra_info.return_value.getpeercert.return_value = b"cert"
+    connect = AsyncMock(return_value=(MagicMock(), writer))
+    client = UdrClient(MagicMock(), host, "", "")
+    with patch("asyncio.open_connection", connect):
+        await READ_FINGERPRINT(client, ssl.create_default_context())
+    assert connect.call_args.args == expected
+
+
 @pytest.mark.parametrize("failure", ["connect", "no_cert"])
 async def test_read_fingerprint_failures(failure: str) -> None:
     writer = MagicMock()
