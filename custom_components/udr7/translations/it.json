@@ -1,0 +1,537 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "UniFi Dream Router 7",
+        "description": "Collega un UniFi Dream Router 7 e i dispositivi UniFi adottati da esso. Usa un account UniFi OS locale (non un account UI con accesso a due fattori) con diritti di amministratore in UniFi Network.",
+        "data": {
+          "host": "Host",
+          "username": "Nome utente",
+          "password": "Password",
+          "site": "Sito",
+          "verify_ssl": "Verifica certificato"
+        },
+        "data_description": {
+          "host": "Indirizzo IP o nome host del Dream Router, ad esempio 192.168.1.1. Funziona anche un indirizzo copiato dal browser (https://…).",
+          "username": "Account UniFi OS locale con diritti di amministratore in UniFi Network.",
+          "site": "Sito di UniFi Network, \"default\" a meno che tu non l'abbia rinominato.",
+          "verify_ssl": "Disattivato per impostazione predefinita: UniFi OS usa un certificato autofirmato, quindi l'integrazione memorizza il certificato mostrato dal router durante la configurazione e in seguito accetta solo quello. Attivalo solo se il router ha un certificato di un'autorità attendibile."
+        }
+      },
+      "reauth_confirm": {
+        "title": "UniFi Dream Router 7: nuovo accesso",
+        "description": "Il router ha rifiutato l'accesso per {name}. Inserisci di nuovo nome utente e password.",
+        "data": {
+          "username": "Nome utente",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "Account UniFi OS locale con diritti di amministratore in UniFi Network.",
+          "password": "Password di questo account."
+        }
+      },
+      "discovery_confirm": {
+        "title": "UniFi Dream Router 7",
+        "description": "Trovato {name} su {host}. Inserisci un account UniFi OS locale con diritti di amministratore in UniFi Network (non un account UI con accesso a due fattori).",
+        "data": {
+          "username": "Nome utente",
+          "password": "Password",
+          "verify_ssl": "Verifica certificato"
+        },
+        "data_description": {
+          "verify_ssl": "Disattivato per impostazione predefinita: UniFi OS usa un certificato autofirmato, quindi l'integrazione memorizza il certificato mostrato dal router durante la configurazione e in seguito accetta solo quello. Attivalo solo se il router ha un certificato di un'autorità attendibile."
+        }
+      },
+      "reconfigure": {
+        "title": "UniFi Dream Router 7",
+        "data": {
+          "host": "Host",
+          "username": "Nome utente",
+          "password": "Password",
+          "site": "Sito"
+        },
+        "data_description": {
+          "host": "Indirizzo IP o nome host del Dream Router, ad esempio 192.168.1.1. Funziona anche un indirizzo copiato dal browser (https://…).",
+          "username": "Account UniFi OS locale con diritti di amministratore in UniFi Network.",
+          "password": "Password di questo account.",
+          "site": "Sito di UniFi Network, \"default\" a meno che tu non l'abbia rinominato."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Il router non risponde o il certificato è stato rifiutato. Controlla l'indirizzo e l'opzione del certificato.",
+      "invalid_auth": "Nome utente o password errati.",
+      "unknown_site": "UniFi Network non conosce questo sito.",
+      "no_permission": "L'accesso funziona, ma l'account non ha accesso a UniFi Network.",
+      "cert_changed": "Il router mostra un certificato diverso da quello della configurazione. Controlla l'avviso di riparazione in Impostazioni → Riparazioni.",
+      "no_gateway": "UniFi Network non ha un gateway su questa console.",
+      "wrong_device": "Questo indirizzo appartiene a un altro router.",
+      "unknown": "Errore imprevisto."
+    },
+    "abort": {
+      "already_configured": "Questo router è già configurato.",
+      "reauth_successful": "Accesso aggiornato.",
+      "reconfigure_successful": "Impostazioni salvate.",
+      "wrong_device": "Questo indirizzo appartiene a un altro router.",
+      "not_udr": "Questo dispositivo non è un UniFi Dream Router."
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni UniFi Dream Router 7",
+        "data": {
+          "tracked_clients": "Client",
+          "away_seconds": "Assente dopo",
+          "speedtest_minutes": "Test di velocità automatico ogni",
+          "expected_download": "Download da contratto",
+          "expected_upload": "Upload da contratto",
+          "tolerance": "Tolleranza",
+          "new_devices_wired": "Nuovi dispositivi anche via LAN",
+          "verify_ssl": "Verifica certificato"
+        },
+        "data_description": {
+          "tracked_clients": "Ogni client selezionato riceve, su un proprio dispositivo, presenza, accesso a internet (blocco), riconnessione e il suo traffico.",
+          "away_seconds": "I telefoni dormono sul Wi-Fi: un client conta come a casa per questo tempo dopo l'ultimo contatto.",
+          "speedtest_minutes": "Intervallo dell'interruttore del test di velocità automatico.",
+          "expected_download": "Velocità che paghi, 0 = nessuna valutazione.",
+          "expected_upload": "Velocità che paghi, 0 = nessuna valutazione.",
+          "tolerance": "Scostamento che conta ancora come previsto.",
+          "new_devices_wired": "L'evento \"Nuovo dispositivo connesso\" scatta la prima volta che si connette un dispositivo con un indirizzo MAC sconosciuto. Disattivato: solo Wi-Fi. Attivato: anche i dispositivi collegati via cavo.",
+          "verify_ssl": "Disattivato per impostazione predefinita: UniFi OS usa un certificato autofirmato, quindi l'integrazione memorizza il certificato mostrato dal router durante la configurazione e in seguito accetta solo quello. Attivalo solo se il router ha un certificato di un'autorità attendibile."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Il router non risponde o il certificato è stato rifiutato. Controlla l'indirizzo e l'opzione del certificato.",
+      "invalid_auth": "Nome utente o password errati.",
+      "unknown_site": "UniFi Network non conosce questo sito.",
+      "no_permission": "L'accesso funziona, ma l'account non ha accesso a UniFi Network.",
+      "cert_changed": "Il router mostra un certificato diverso da quello della configurazione. Controlla l'avviso di riparazione in Impostazioni → Riparazioni.",
+      "no_gateway": "UniFi Network non ha un gateway su questa console.",
+      "unknown": "Errore imprevisto."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wlan_upload": {
+        "name": "Upload Wi-Fi"
+      },
+      "wlan_download": {
+        "name": "Download Wi-Fi"
+      },
+      "lan_upload": {
+        "name": "Upload LAN"
+      },
+      "lan_download": {
+        "name": "Download LAN"
+      },
+      "wan_download": {
+        "name": "Download internet"
+      },
+      "wan_upload": {
+        "name": "Upload internet"
+      },
+      "clients": {
+        "name": "Client"
+      },
+      "wlan_clients": {
+        "name": "Client Wi-Fi"
+      },
+      "lan_clients": {
+        "name": "Client LAN"
+      },
+      "guest_clients": {
+        "name": "Ospiti"
+      },
+      "vpn_clients": {
+        "name": "Client VPN"
+      },
+      "internet_latency": {
+        "name": "Latenza internet"
+      },
+      "internet_outages_today": {
+        "name": "Interruzioni di internet oggi"
+      },
+      "internet_last_outage": {
+        "name": "Ultima interruzione di internet"
+      },
+      "internet_drops": {
+        "name": "Cadute di internet"
+      },
+      "wan_availability": {
+        "name": "Disponibilità di internet"
+      },
+      "speedtest_download": {
+        "name": "Test di velocità download"
+      },
+      "speedtest_upload": {
+        "name": "Test di velocità upload"
+      },
+      "speedtest_ping": {
+        "name": "Test di velocità ping"
+      },
+      "speedtest_last": {
+        "name": "Ultimo test di velocità"
+      },
+      "isp": {
+        "name": "Provider internet"
+      },
+      "wan_ip": {
+        "name": "IPv4 pubblico"
+      },
+      "wan_ipv6": {
+        "name": "IPv6 pubblico"
+      },
+      "active_wan": {
+        "name": "WAN attiva"
+      },
+      "speedtest_server": {
+        "name": "Server del test di velocità"
+      },
+      "critical_events": {
+        "name": "Eventi critici (24 h)"
+      },
+      "network_version": {
+        "name": "Versione di Network"
+      },
+      "download_rating": {
+        "name": "Download rispetto al contratto",
+        "state": {
+          "as_expected": "Come previsto",
+          "faster": "Più veloce",
+          "slower": "Più lento"
+        }
+      },
+      "upload_rating": {
+        "name": "Upload rispetto al contratto",
+        "state": {
+          "as_expected": "Come previsto",
+          "faster": "Più veloce",
+          "slower": "Più lento"
+        }
+      },
+      "cpu_load": {
+        "name": "Carico CPU"
+      },
+      "memory_usage": {
+        "name": "Uso della memoria"
+      },
+      "cpu_temperature": {
+        "name": "Temperatura CPU"
+      },
+      "started": {
+        "name": "Avviato"
+      },
+      "connected_clients": {
+        "name": "Client connessi"
+      },
+      "poe_power": {
+        "name": "Potenza PoE"
+      },
+      "radio_clients": {
+        "name": "Client {band}"
+      },
+      "radio_channel": {
+        "name": "Canale {band}"
+      },
+      "radio_utilization": {
+        "name": "Utilizzo del canale {band}"
+      },
+      "radio_tx_power": {
+        "name": "Potenza di trasmissione {band}"
+      },
+      "port_link_speed": {
+        "name": "Velocità di collegamento {port}"
+      },
+      "port_receive": {
+        "name": "Ricezione {port}"
+      },
+      "port_transmit": {
+        "name": "Trasmissione {port}"
+      },
+      "port_poe_power": {
+        "name": "Potenza PoE {port}"
+      },
+      "client_download": {
+        "name": "Download"
+      },
+      "client_upload": {
+        "name": "Upload"
+      },
+      "client_signal": {
+        "name": "Segnale Wi-Fi"
+      },
+      "client_ip": {
+        "name": "Indirizzo IP"
+      },
+      "client_connected_since": {
+        "name": "Connesso da"
+      }
+    },
+    "binary_sensor": {
+      "internet": {
+        "name": "Internet"
+      },
+      "wlan_problem": {
+        "name": "Problema Wi-Fi"
+      },
+      "lan_problem": {
+        "name": "Problema LAN"
+      },
+      "wan_up": {
+        "name": "WAN connessa"
+      },
+      "speedtest_running": {
+        "name": "Test di velocità in corso"
+      },
+      "online": {
+        "name": "Online"
+      },
+      "overheating": {
+        "name": "Surriscaldamento"
+      }
+    },
+    "button": {
+      "speedtest": {
+        "name": "Avvia test di velocità"
+      },
+      "restart": {
+        "name": "Riavvia"
+      },
+      "port_power_cycle": {
+        "name": "Riavvia alimentazione {port}"
+      },
+      "client_reconnect": {
+        "name": "Riconnetti"
+      }
+    },
+    "event": {
+      "new_device": {
+        "name": "Nuovo dispositivo connesso",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_device": "Nuovo dispositivo"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "auto_speedtest": {
+        "name": "Test di velocità automatico"
+      },
+      "upnp": {
+        "name": "UPnP"
+      },
+      "wlan": {
+        "name": "Wi-Fi {name}"
+      },
+      "firewall_policy": {
+        "name": "Firewall {name}"
+      },
+      "traffic_rule": {
+        "name": "Regola di traffico {name}"
+      },
+      "traffic_route": {
+        "name": "Percorso {name}"
+      },
+      "port_forward": {
+        "name": "Inoltro porta {name}"
+      },
+      "content_filter": {
+        "name": "Filtro contenuti {name}"
+      },
+      "client_policy": {
+        "name": "Criterio {name}"
+      },
+      "vpn_server": {
+        "name": "Server VPN {name}"
+      },
+      "vpn_client": {
+        "name": "Client VPN {name}"
+      },
+      "qos_rule": {
+        "name": "QoS {name}"
+      },
+      "locate": {
+        "name": "Localizza"
+      },
+      "port_enabled": {
+        "name": "{port}"
+      },
+      "port_poe": {
+        "name": "PoE {port}"
+      },
+      "client_allowed": {
+        "name": "Accesso a internet"
+      }
+    },
+    "light": {
+      "led": {
+        "name": "LED di stato"
+      },
+      "display": {
+        "name": "Display"
+      }
+    },
+    "time": {
+      "night_mode_start": {
+        "name": "Inizio modalità notturna"
+      },
+      "night_mode_end": {
+        "name": "Fine modalità notturna"
+      }
+    },
+    "select": {
+      "tx_power": {
+        "name": "Potenza di trasmissione {band}",
+        "state": {
+          "auto": "Automatica",
+          "high": "Alta",
+          "medium": "Media",
+          "low": "Bassa"
+        }
+      }
+    },
+    "text": {
+      "wlan_password": {
+        "name": "Password Wi-Fi {name}"
+      }
+    },
+    "image": {
+      "wlan_qr_code": {
+        "name": "Codice QR Wi-Fi {name}"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      },
+      "network_app": {
+        "name": "UniFi Network"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Il router ha rifiutato l'accesso. Inserisci di nuovo la password in Impostazioni → Dispositivi e servizi."
+    },
+    "no_permission": {
+      "message": "L'account non ha diritti di amministratore in UniFi Network per questa azione."
+    },
+    "cert_changed": {
+      "message": "Il router mostra un certificato diverso da quello della configurazione. Controlla l'avviso di riparazione in Impostazioni → Riparazioni."
+    },
+    "command_failed": {
+      "message": "Il router non ha accettato il comando: {error}"
+    },
+    "unreachable": {
+      "message": "Il router non è raggiungibile: {error}"
+    },
+    "item_missing": {
+      "message": "Questo elemento non esiste più sul router."
+    },
+    "entry_not_found": {
+      "message": "Scegli il Dream Router (voce di configurazione) a cui si riferisce questa azione."
+    },
+    "invalid_mac": {
+      "message": "Questo non è un indirizzo MAC valido."
+    }
+  },
+  "issues": {
+    "cert_changed": {
+      "title": "{name}: certificato cambiato",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{name}: accettare il nuovo certificato?",
+            "description": "Il router mostra un certificato diverso da quello della configurazione. È normale dopo un ripristino o una nuova installazione di UniFi OS, ma potrebbe anche significare che un altro dispositivo risponde a questo indirizzo.\n\nMemorizzato: {old}\nOra: {new}\n\nAccetta il nuovo certificato solo se sai perché è cambiato."
+          }
+        },
+        "abort": {
+          "entry_removed": "La voce non esiste più.",
+          "cannot_connect": "Il router non risponde."
+        }
+      }
+    }
+  },
+  "services": {
+    "block_client": {
+      "name": "Blocca client",
+      "description": "Blocca un client sulla rete, come Blocca in UniFi Network.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Necessario solo con più di un Dream Router."
+        },
+        "mac": {
+          "name": "Indirizzo MAC",
+          "description": "Indirizzo MAC del client."
+        }
+      }
+    },
+    "unblock_client": {
+      "name": "Sblocca client",
+      "description": "Rimuove il blocco di un client.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Necessario solo con più di un Dream Router."
+        },
+        "mac": {
+          "name": "Indirizzo MAC",
+          "description": "Indirizzo MAC del client."
+        }
+      }
+    },
+    "reconnect_client": {
+      "name": "Riconnetti client",
+      "description": "Disconnette un client Wi-Fi; si riconnette subito.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Necessario solo con più di un Dream Router."
+        },
+        "mac": {
+          "name": "Indirizzo MAC",
+          "description": "Indirizzo MAC del client."
+        }
+      }
+    },
+    "authorize_guest": {
+      "name": "Autorizza ospite",
+      "description": "Fa passare un client ospite attraverso il portale ospiti.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Necessario solo con più di un Dream Router."
+        },
+        "mac": {
+          "name": "Indirizzo MAC",
+          "description": "Indirizzo MAC del client."
+        },
+        "minutes": {
+          "name": "Minuti",
+          "description": "Per quanto tempo l'ospite resta autorizzato; vuoto = valore predefinito del portale."
+        }
+      }
+    },
+    "unauthorize_guest": {
+      "name": "Revoca ospite",
+      "description": "Termina l'autorizzazione di un client ospite.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Necessario solo con più di un Dream Router."
+        },
+        "mac": {
+          "name": "Indirizzo MAC",
+          "description": "Indirizzo MAC del client."
+        }
+      }
+    }
+  }
+}

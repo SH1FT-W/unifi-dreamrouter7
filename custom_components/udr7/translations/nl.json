@@ -1,0 +1,537 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "UniFi Dream Router 7",
+        "description": "Verbindt een UniFi Dream Router 7 en de UniFi-apparaten die eraan gekoppeld zijn. Gebruik een lokaal UniFi OS-account (geen UI-account met tweestapsaanmelding) met beheerdersrechten in UniFi Network.",
+        "data": {
+          "host": "Host",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "site": "Site",
+          "verify_ssl": "Certificaat controleren"
+        },
+        "data_description": {
+          "host": "IP-adres of hostnaam van de Dream Router, bijvoorbeeld 192.168.1.1. Een adres dat je uit de browser kopieert (https://…) werkt ook.",
+          "username": "Lokaal UniFi OS-account met beheerdersrechten in UniFi Network.",
+          "site": "Site in UniFi Network, \"default\" tenzij je die hebt hernoemd.",
+          "verify_ssl": "Standaard uit: UniFi OS gebruikt een zelfondertekend certificaat, daarom onthoudt de integratie het certificaat dat de router bij het instellen toont en accepteert daarna alleen dat. Zet dit alleen aan als de router een certificaat van een vertrouwde instantie heeft."
+        }
+      },
+      "reauth_confirm": {
+        "title": "UniFi Dream Router 7: opnieuw aanmelden",
+        "description": "De router heeft de aanmelding voor {name} geweigerd. Voer gebruikersnaam en wachtwoord opnieuw in.",
+        "data": {
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        },
+        "data_description": {
+          "username": "Lokaal UniFi OS-account met beheerdersrechten in UniFi Network.",
+          "password": "Wachtwoord van dit account."
+        }
+      },
+      "discovery_confirm": {
+        "title": "UniFi Dream Router 7",
+        "description": "{name} gevonden op {host}. Voer een lokaal UniFi OS-account met beheerdersrechten in UniFi Network in (geen UI-account met tweestapsaanmelding).",
+        "data": {
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "verify_ssl": "Certificaat controleren"
+        },
+        "data_description": {
+          "verify_ssl": "Standaard uit: UniFi OS gebruikt een zelfondertekend certificaat, daarom onthoudt de integratie het certificaat dat de router bij het instellen toont en accepteert daarna alleen dat. Zet dit alleen aan als de router een certificaat van een vertrouwde instantie heeft."
+        }
+      },
+      "reconfigure": {
+        "title": "UniFi Dream Router 7",
+        "data": {
+          "host": "Host",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "site": "Site"
+        },
+        "data_description": {
+          "host": "IP-adres of hostnaam van de Dream Router, bijvoorbeeld 192.168.1.1. Een adres dat je uit de browser kopieert (https://…) werkt ook.",
+          "username": "Lokaal UniFi OS-account met beheerdersrechten in UniFi Network.",
+          "password": "Wachtwoord van dit account.",
+          "site": "Site in UniFi Network, \"default\" tenzij je die hebt hernoemd."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De router antwoordt niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
+      "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "unknown_site": "UniFi Network kent deze site niet.",
+      "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Network.",
+      "cert_changed": "De router toont een ander certificaat dan bij het instellen. Bekijk de reparatiemelding onder Instellingen → Reparaties.",
+      "no_gateway": "UniFi Network heeft op deze console geen gateway.",
+      "wrong_device": "Dit adres hoort bij een andere router.",
+      "unknown": "Onverwachte fout."
+    },
+    "abort": {
+      "already_configured": "Deze router is al ingesteld.",
+      "reauth_successful": "Aanmelding bijgewerkt.",
+      "reconfigure_successful": "Instellingen opgeslagen.",
+      "wrong_device": "Dit adres hoort bij een andere router.",
+      "not_udr": "Dit apparaat is geen UniFi Dream Router."
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties UniFi Dream Router 7",
+        "data": {
+          "tracked_clients": "Clients",
+          "away_seconds": "Afwezig na",
+          "speedtest_minutes": "Automatische snelheidstest elke",
+          "expected_download": "Download volgens abonnement",
+          "expected_upload": "Upload volgens abonnement",
+          "tolerance": "Tolerantie",
+          "new_devices_wired": "Nieuwe apparaten ook via LAN",
+          "verify_ssl": "Certificaat controleren"
+        },
+        "data_description": {
+          "tracked_clients": "Elke gekozen client krijgt op een eigen apparaat aanwezigheid, internettoegang (blokkeren), opnieuw verbinden en zijn doorvoer.",
+          "away_seconds": "Telefoons slapen op wifi: een client geldt zo lang na het laatste contact nog als thuis.",
+          "speedtest_minutes": "Interval van de schakelaar voor de automatische snelheidstest.",
+          "expected_download": "Snelheid waarvoor je betaalt, 0 = geen beoordeling.",
+          "expected_upload": "Snelheid waarvoor je betaalt, 0 = geen beoordeling.",
+          "tolerance": "Afwijking die nog als verwacht geldt.",
+          "new_devices_wired": "De gebeurtenis \"Nieuw apparaat verbonden\" wordt geactiveerd wanneer een apparaat met een onbekend MAC-adres voor het eerst verbindt. Uit: alleen wifi. Aan: ook apparaten met een kabel.",
+          "verify_ssl": "Standaard uit: UniFi OS gebruikt een zelfondertekend certificaat, daarom onthoudt de integratie het certificaat dat de router bij het instellen toont en accepteert daarna alleen dat. Zet dit alleen aan als de router een certificaat van een vertrouwde instantie heeft."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De router antwoordt niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
+      "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "unknown_site": "UniFi Network kent deze site niet.",
+      "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Network.",
+      "cert_changed": "De router toont een ander certificaat dan bij het instellen. Bekijk de reparatiemelding onder Instellingen → Reparaties.",
+      "no_gateway": "UniFi Network heeft op deze console geen gateway.",
+      "unknown": "Onverwachte fout."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wlan_upload": {
+        "name": "Wifi-upload"
+      },
+      "wlan_download": {
+        "name": "Wifi-download"
+      },
+      "lan_upload": {
+        "name": "LAN-upload"
+      },
+      "lan_download": {
+        "name": "LAN-download"
+      },
+      "wan_download": {
+        "name": "Internetdownload"
+      },
+      "wan_upload": {
+        "name": "Internetupload"
+      },
+      "clients": {
+        "name": "Clients"
+      },
+      "wlan_clients": {
+        "name": "Wifi-clients"
+      },
+      "lan_clients": {
+        "name": "LAN-clients"
+      },
+      "guest_clients": {
+        "name": "Gasten"
+      },
+      "vpn_clients": {
+        "name": "VPN-clients"
+      },
+      "internet_latency": {
+        "name": "Internetlatentie"
+      },
+      "internet_outages_today": {
+        "name": "Internetstoringen vandaag"
+      },
+      "internet_last_outage": {
+        "name": "Laatste internetstoring"
+      },
+      "internet_drops": {
+        "name": "Internetonderbrekingen"
+      },
+      "wan_availability": {
+        "name": "Internetbeschikbaarheid"
+      },
+      "speedtest_download": {
+        "name": "Snelheidstest download"
+      },
+      "speedtest_upload": {
+        "name": "Snelheidstest upload"
+      },
+      "speedtest_ping": {
+        "name": "Snelheidstest ping"
+      },
+      "speedtest_last": {
+        "name": "Laatste snelheidstest"
+      },
+      "isp": {
+        "name": "Internetprovider"
+      },
+      "wan_ip": {
+        "name": "Openbaar IPv4"
+      },
+      "wan_ipv6": {
+        "name": "Openbaar IPv6"
+      },
+      "active_wan": {
+        "name": "Actieve WAN"
+      },
+      "speedtest_server": {
+        "name": "Server snelheidstest"
+      },
+      "critical_events": {
+        "name": "Kritieke gebeurtenissen (24 u)"
+      },
+      "network_version": {
+        "name": "Network-versie"
+      },
+      "download_rating": {
+        "name": "Download t.o.v. abonnement",
+        "state": {
+          "as_expected": "Zoals verwacht",
+          "faster": "Sneller",
+          "slower": "Langzamer"
+        }
+      },
+      "upload_rating": {
+        "name": "Upload t.o.v. abonnement",
+        "state": {
+          "as_expected": "Zoals verwacht",
+          "faster": "Sneller",
+          "slower": "Langzamer"
+        }
+      },
+      "cpu_load": {
+        "name": "CPU-belasting"
+      },
+      "memory_usage": {
+        "name": "Geheugengebruik"
+      },
+      "cpu_temperature": {
+        "name": "CPU-temperatuur"
+      },
+      "started": {
+        "name": "Gestart"
+      },
+      "connected_clients": {
+        "name": "Verbonden clients"
+      },
+      "poe_power": {
+        "name": "PoE-vermogen"
+      },
+      "radio_clients": {
+        "name": "{band}-clients"
+      },
+      "radio_channel": {
+        "name": "{band}-kanaal"
+      },
+      "radio_utilization": {
+        "name": "{band}-kanaalgebruik"
+      },
+      "radio_tx_power": {
+        "name": "{band}-zendvermogen"
+      },
+      "port_link_speed": {
+        "name": "{port} verbindingssnelheid"
+      },
+      "port_receive": {
+        "name": "{port} ontvangen"
+      },
+      "port_transmit": {
+        "name": "{port} verzenden"
+      },
+      "port_poe_power": {
+        "name": "{port} PoE-vermogen"
+      },
+      "client_download": {
+        "name": "Download"
+      },
+      "client_upload": {
+        "name": "Upload"
+      },
+      "client_signal": {
+        "name": "Wifi-signaal"
+      },
+      "client_ip": {
+        "name": "IP-adres"
+      },
+      "client_connected_since": {
+        "name": "Verbonden sinds"
+      }
+    },
+    "binary_sensor": {
+      "internet": {
+        "name": "Internet"
+      },
+      "wlan_problem": {
+        "name": "Wifi-probleem"
+      },
+      "lan_problem": {
+        "name": "LAN-probleem"
+      },
+      "wan_up": {
+        "name": "WAN verbonden"
+      },
+      "speedtest_running": {
+        "name": "Snelheidstest bezig"
+      },
+      "online": {
+        "name": "Online"
+      },
+      "overheating": {
+        "name": "Oververhitting"
+      }
+    },
+    "button": {
+      "speedtest": {
+        "name": "Snelheidstest starten"
+      },
+      "restart": {
+        "name": "Herstarten"
+      },
+      "port_power_cycle": {
+        "name": "{port} stroom herstarten"
+      },
+      "client_reconnect": {
+        "name": "Opnieuw verbinden"
+      }
+    },
+    "event": {
+      "new_device": {
+        "name": "Nieuw apparaat verbonden",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_device": "Nieuw apparaat"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "auto_speedtest": {
+        "name": "Automatische snelheidstest"
+      },
+      "upnp": {
+        "name": "UPnP"
+      },
+      "wlan": {
+        "name": "Wifi {name}"
+      },
+      "firewall_policy": {
+        "name": "Firewall {name}"
+      },
+      "traffic_rule": {
+        "name": "Verkeersregel {name}"
+      },
+      "traffic_route": {
+        "name": "Route {name}"
+      },
+      "port_forward": {
+        "name": "Port forwarding {name}"
+      },
+      "content_filter": {
+        "name": "Inhoudsfilter {name}"
+      },
+      "client_policy": {
+        "name": "Beleid {name}"
+      },
+      "vpn_server": {
+        "name": "VPN-server {name}"
+      },
+      "vpn_client": {
+        "name": "VPN-client {name}"
+      },
+      "qos_rule": {
+        "name": "QoS {name}"
+      },
+      "locate": {
+        "name": "Lokaliseren"
+      },
+      "port_enabled": {
+        "name": "{port}"
+      },
+      "port_poe": {
+        "name": "{port} PoE"
+      },
+      "client_allowed": {
+        "name": "Internettoegang"
+      }
+    },
+    "light": {
+      "led": {
+        "name": "Status-LED"
+      },
+      "display": {
+        "name": "Display"
+      }
+    },
+    "time": {
+      "night_mode_start": {
+        "name": "Start nachtmodus"
+      },
+      "night_mode_end": {
+        "name": "Einde nachtmodus"
+      }
+    },
+    "select": {
+      "tx_power": {
+        "name": "{band}-zendvermogen",
+        "state": {
+          "auto": "Automatisch",
+          "high": "Hoog",
+          "medium": "Gemiddeld",
+          "low": "Laag"
+        }
+      }
+    },
+    "text": {
+      "wlan_password": {
+        "name": "Wifi {name} wachtwoord"
+      }
+    },
+    "image": {
+      "wlan_qr_code": {
+        "name": "Wifi {name} QR-code"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      },
+      "network_app": {
+        "name": "UniFi Network"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "De router heeft de aanmelding geweigerd. Voer het wachtwoord opnieuw in onder Instellingen → Apparaten & diensten."
+    },
+    "no_permission": {
+      "message": "Het account heeft voor deze actie geen beheerdersrechten in UniFi Network."
+    },
+    "cert_changed": {
+      "message": "De router toont een ander certificaat dan bij het instellen. Bekijk de reparatiemelding onder Instellingen → Reparaties."
+    },
+    "command_failed": {
+      "message": "De router heeft de opdracht niet geaccepteerd: {error}"
+    },
+    "unreachable": {
+      "message": "De router is niet bereikbaar: {error}"
+    },
+    "item_missing": {
+      "message": "Dit item bestaat niet meer op de router."
+    },
+    "entry_not_found": {
+      "message": "Kies de Dream Router (configuratie-item) waarvoor deze actie bedoeld is."
+    },
+    "invalid_mac": {
+      "message": "Dit is geen geldig MAC-adres."
+    }
+  },
+  "issues": {
+    "cert_changed": {
+      "title": "{name}: certificaat gewijzigd",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{name}: nieuw certificaat accepteren?",
+            "description": "De router toont een ander certificaat dan bij het instellen. Dat is normaal na een reset of een nieuwe installatie van UniFi OS, maar kan ook betekenen dat een ander apparaat op dit adres antwoordt.\n\nOnthouden: {old}\nNu: {new}\n\nAccepteer het nieuwe certificaat alleen als je weet waarom het is gewijzigd."
+          }
+        },
+        "abort": {
+          "entry_removed": "Het item bestaat niet meer.",
+          "cannot_connect": "De router antwoordt niet."
+        }
+      }
+    }
+  },
+  "services": {
+    "block_client": {
+      "name": "Client blokkeren",
+      "description": "Blokkeert een client op het netwerk, zoals Blokkeren in UniFi Network.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Alleen nodig bij meer dan één Dream Router."
+        },
+        "mac": {
+          "name": "MAC-adres",
+          "description": "MAC-adres van de client."
+        }
+      }
+    },
+    "unblock_client": {
+      "name": "Client deblokkeren",
+      "description": "Heft de blokkering van een client op.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Alleen nodig bij meer dan één Dream Router."
+        },
+        "mac": {
+          "name": "MAC-adres",
+          "description": "MAC-adres van de client."
+        }
+      }
+    },
+    "reconnect_client": {
+      "name": "Client opnieuw verbinden",
+      "description": "Verbreekt de verbinding van een wifi-client; die verbindt meteen opnieuw.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Alleen nodig bij meer dan één Dream Router."
+        },
+        "mac": {
+          "name": "MAC-adres",
+          "description": "MAC-adres van de client."
+        }
+      }
+    },
+    "authorize_guest": {
+      "name": "Gast autoriseren",
+      "description": "Laat een gastclient door het gastenportaal.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Alleen nodig bij meer dan één Dream Router."
+        },
+        "mac": {
+          "name": "MAC-adres",
+          "description": "MAC-adres van de client."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Hoe lang de gast geautoriseerd blijft; leeg = standaard van het portaal."
+        }
+      }
+    },
+    "unauthorize_guest": {
+      "name": "Gast intrekken",
+      "description": "Beëindigt de autorisatie van een gastclient.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dream Router",
+          "description": "Alleen nodig bij meer dan één Dream Router."
+        },
+        "mac": {
+          "name": "MAC-adres",
+          "description": "MAC-adres van de client."
+        }
+      }
+    }
+  }
+}

@@ -75,7 +75,7 @@ You need a **local** UniFi OS account with admin rights in UniFi Network. UI acc
 <a id="entities"></a>
 ## Entities
 
-IDs for a router named "Dream Router 7". The network values keep the IDs of UniFi Network Plus. Names are in English and German. New WiFi networks and rules appear without a restart.
+IDs for a router named "Dream Router 7". The network values keep the IDs of UniFi Network Plus. Names are in English, German, French, Dutch, Spanish and Italian. New WiFi networks and rules appear without a restart.
 
 | Entity | Shows |
 |:--|:--|
