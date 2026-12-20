@@ -92,7 +92,7 @@
           "verify_ssl": "Certificaat controleren"
         },
         "data_description": {
-          "tracked_clients": "Elke gekozen client krijgt op een eigen apparaat aanwezigheid, internettoegang (blokkeren), opnieuw verbinden en zijn doorvoer.",
+          "tracked_clients": "Elke gekozen client krijgt op een eigen apparaat aanwezigheid, internettoegang (blokkeren), opnieuw verbinden en zijn doorvoer. Staat hij niet in de lijst? Typ zijn MAC-adres.",
           "away_seconds": "Telefoons slapen op wifi: een client geldt zo lang na het laatste contact nog als thuis.",
           "speedtest_minutes": "Interval van de schakelaar voor de automatische snelheidstest.",
           "expected_download": "Snelheid waarvoor je betaalt, 0 = geen beoordeling.",
@@ -436,6 +436,9 @@
     },
     "entry_not_found": {
       "message": "Kies de Dream Router (configuratie-item) waarvoor deze actie bedoeld is."
+    },
+    "entry_not_loaded": {
+      "message": "De Dream Router is nu niet verbonden. Controleer hem onder Instellingen → Apparaten & diensten."
     },
     "invalid_mac": {
       "message": "Dit is geen geldig MAC-adres."

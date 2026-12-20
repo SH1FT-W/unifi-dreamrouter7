@@ -27,15 +27,22 @@ GUEST_SCHEMA = vol.Schema({**_BASE, vol.Optional(ATTR_MINUTES): vol.All(vol.Coer
 
 
 def _entry(hass: HomeAssistant, call: ServiceCall) -> UdrConfigEntry:
-    """Gewählter Eintrag; ohne Angabe der einzige geladene."""
-    entries: list[UdrConfigEntry] = [
-        e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED
-    ]
+    """Chosen entry; without a choice the only one.
+
+    A router that exists but is not loaded (unreachable at startup, failed login) gets its own message, so the
+    user is not asked to choose a router when there is only one.
+    """
+    entries: list[UdrConfigEntry] = hass.config_entries.async_entries(DOMAIN)
     if entry_id := call.data.get(ATTR_CONFIG_ENTRY):
         entries = [e for e in entries if e.entry_id == entry_id]
-    if len(entries) != 1:
+        if not entries:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="entry_not_found")
+    loaded = [e for e in entries if e.state is ConfigEntryState.LOADED]
+    if not loaded:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="entry_not_loaded")
+    if len(loaded) != 1:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="entry_not_found")
-    return entries[0]
+    return loaded[0]
 
 
 def _mac(call: ServiceCall) -> str:

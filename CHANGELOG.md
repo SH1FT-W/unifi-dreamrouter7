@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed: A client typed into Configure by its MAC address with dashes, for example `AA-BB-CC-DD-EE-FF` as Windows shows it, is now tracked. Before, it got entities that never matched a client of the router and stayed away. Typed addresses are now stored as UniFi reports them.
+- Changed: An action such as Block client says that the Dream Router is not connected when it is not loaded (unreachable at startup, failed login), instead of asking to choose a router when there is only one.
+- Changed: The Clients option explains that a client missing from the list can be typed in by its MAC address.
+
 ## 26.12.3 – 20.12.2026
 
 - Fixed: A port in the host field, for example `192.168.1.1:8443`, is now also used when the integration reads the router's certificate at setup. Before, it always read the certificate from port 443, so setup failed with "The router does not answer" for a router behind another port.

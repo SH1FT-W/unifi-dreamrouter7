@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from http.cookies import SimpleCookie
 from typing import Any
 from unittest.mock import patch
 
 import aiohttp
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import aiohttp_client, device_registry as dr, entity_registry as er
@@ -19,7 +21,7 @@ from custom_components.udr7 import create_client
 from custom_components.udr7.api import UdrError
 from custom_components.udr7.const import CONF_TRACKED_CLIENTS, DOMAIN
 
-from .conftest import AP, BASE, ENTRY_DATA, GW, PHONE, SW
+from .conftest import AP, BASE, ENTRY_DATA, GW, NOW, PHONE, SW
 
 
 def state(hass: HomeAssistant, entity_id: str) -> str:
@@ -138,6 +140,29 @@ async def test_clients(hass: HomeAssistant, setup: MockConfigEntry) -> None:
     # Kabel-Client: kein Neu verbinden
     assert state(hass, "button.tv_reconnect") == "unavailable"
     assert state(hass, "device_tracker.tv") == "home"
+
+
+async def test_client_typed_with_dashes(
+    hass: HomeAssistant, router: AiohttpClientMocker, freezer: FrozenDateTimeFactory
+) -> None:
+    """A client typed into Configure as AA-BB-CC-DD-EE-FF (as Windows shows it) is tracked like aa:bb:cc:dd:ee:ff.
+
+    The client list accepts typed values; before, only the case was normalized and such a client got
+    entities that never matched a client of the router.
+    """
+    freezer.move_to(datetime.fromtimestamp(NOW, tz=UTC))
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Dream Router 7",
+        unique_id=GW,
+        data=ENTRY_DATA,
+        options={CONF_TRACKED_CLIENTS: [" AA-BB-CC-10-00-01 "]},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert state(hass, "device_tracker.example_phone") == "home"
+    assert state(hass, "switch.example_phone_internet_access") == "on"
 
 
 async def test_unload(hass: HomeAssistant, setup: MockConfigEntry) -> None:

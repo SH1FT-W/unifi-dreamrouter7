@@ -92,7 +92,7 @@
           "verify_ssl": "Verify certificate"
         },
         "data_description": {
-          "tracked_clients": "Each selected client gets presence, internet access (block), reconnect and its throughput, on its own device.",
+          "tracked_clients": "Each selected client gets presence, internet access (block), reconnect and its throughput, on its own device. Not in the list? Type its MAC address.",
           "away_seconds": "Phones sleep on WiFi: a client counts as home this long after its last contact.",
           "speedtest_minutes": "Interval of the automatic speed test switch.",
           "expected_download": "Speed you pay for, 0 = no rating.",
@@ -436,6 +436,9 @@
     },
     "entry_not_found": {
       "message": "Choose the Dream Router (config entry) this action is for."
+    },
+    "entry_not_loaded": {
+      "message": "The Dream Router is not connected right now. Check it under Settings → Devices & services."
     },
     "invalid_mac": {
       "message": "This is not a valid MAC address."

@@ -92,7 +92,7 @@
           "verify_ssl": "Verificar certificado"
         },
         "data_description": {
-          "tracked_clients": "Cada cliente seleccionado obtiene, en su propio dispositivo, presencia, acceso a internet (bloqueo), reconexión y su tráfico.",
+          "tracked_clients": "Cada cliente seleccionado obtiene, en su propio dispositivo, presencia, acceso a internet (bloqueo), reconexión y su tráfico. ¿No está en la lista? Escribe su dirección MAC.",
           "away_seconds": "Los móviles duermen en la wifi: un cliente cuenta como en casa durante este tiempo tras su último contacto.",
           "speedtest_minutes": "Intervalo del interruptor de prueba de velocidad automática.",
           "expected_download": "Velocidad que pagas, 0 = sin valoración.",
@@ -436,6 +436,9 @@
     },
     "entry_not_found": {
       "message": "Elige el Dream Router (entrada de configuración) al que se refiere esta acción."
+    },
+    "entry_not_loaded": {
+      "message": "El Dream Router no está conectado ahora. Revísalo en Ajustes → Dispositivos y servicios."
     },
     "invalid_mac": {
       "message": "No es una dirección MAC válida."

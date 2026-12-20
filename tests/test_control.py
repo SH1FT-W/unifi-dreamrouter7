@@ -313,6 +313,21 @@ async def test_clients(hass: HomeAssistant, setup: MockConfigEntry, router: Aioh
         await hass.services.async_call("udr7", "block_client", {"mac": "nope"}, blocking=True)
 
 
+async def test_action_names_router_that_is_not_loaded(hass: HomeAssistant, setup: MockConfigEntry) -> None:
+    """With the only router not loaded, an action says so instead of asking to choose a router."""
+    await hass.services.async_call(
+        "udr7", "block_client", {"mac": PHONE, "config_entry_id": setup.entry_id}, blocking=True
+    )
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call("udr7", "block_client", {"mac": PHONE, "config_entry_id": "nope"}, blocking=True)
+    assert err.value.translation_key == "entry_not_found"
+    assert await hass.config_entries.async_unload(setup.entry_id)
+    for data in ({"mac": PHONE}, {"mac": PHONE, "config_entry_id": setup.entry_id}):
+        with pytest.raises(ServiceValidationError) as err:
+            await hass.services.async_call("udr7", "block_client", data, blocking=True)
+        assert err.value.translation_key == "entry_not_loaded"
+
+
 async def test_command_errors(hass: HomeAssistant, setup: MockConfigEntry, router: AiohttpClientMocker) -> None:
     from .conftest import API, mock_router
 

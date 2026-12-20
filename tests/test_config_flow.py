@@ -187,7 +187,8 @@ async def test_options(hass: HomeAssistant, setup: MockConfigEntry, aioclient_mo
     assert "aa:bb:cc:10:00:02" in options
 
     user_input = {
-        "tracked_clients": [PHONE],
+        # typed like Windows shows it, and twice: stored once, as UniFi reports MAC addresses
+        "tracked_clients": [PHONE, "AA-BB-CC-10-00-01"],
         "away_seconds": 120,
         "speedtest_minutes": 30,
         "expected_download": 200,
@@ -198,6 +199,7 @@ async def test_options(hass: HomeAssistant, setup: MockConfigEntry, aioclient_mo
     }
     result = await hass.config_entries.options.async_configure(result["flow_id"], user_input)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert setup.options["tracked_clients"] == [PHONE]
     await hass.async_block_till_done()
     assert hass.states.get("sensor.dream_router_7_download_vs_contract").state == "faster"
     assert hass.states.get("sensor.dream_router_7_upload_vs_contract").state == "slower"

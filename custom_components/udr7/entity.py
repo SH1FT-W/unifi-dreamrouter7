@@ -8,7 +8,7 @@ from typing import Any
 
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo, format_mac
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -168,8 +168,13 @@ class ClientEntity(CoordinatorEntity[UdrCoordinator]):
         return data.clients.get(self._mac) or data.known_clients.get(self._mac)
 
 
+def normalize_mac(value: object) -> str:
+    """MAC as UniFi reports it (aa:bb:cc:dd:ee:ff), also when typed as AA-BB-CC-DD-EE-FF or aabbccddeeff."""
+    return format_mac(str(value).strip()).lower()
+
+
 def tracked_clients(entry: UdrConfigEntry) -> list[str]:
-    return [str(mac).lower() for mac in entry.options.get(CONF_TRACKED_CLIENTS, [])]
+    return list(dict.fromkeys(normalize_mac(mac) for mac in entry.options.get(CONF_TRACKED_CLIENTS, [])))
 
 
 def device_keys(data: UdrData) -> Iterable[str]:

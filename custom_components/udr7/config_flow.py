@@ -36,6 +36,7 @@ from .const import (
     DEFAULT_TOLERANCE,
     DOMAIN,
 )
+from .entity import normalize_mac
 
 _PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
 
@@ -252,6 +253,10 @@ class UdrOptionsFlow(OptionsFlow):
                 # Prüfen an einer Kopie: ein gemerkter Fingerabdruck bleibt im Eintrag
                 error, _mac, _name = await validate(self.hass, dict(entry.data), verify_ssl=verify)
             if error is None:
+                # Typed clients (custom values) are stored the way UniFi reports MAC addresses
+                user_input[CONF_TRACKED_CLIENTS] = list(
+                    dict.fromkeys(normalize_mac(mac) for mac in user_input.get(CONF_TRACKED_CLIENTS, []))
+                )
                 return self.async_create_entry(data=user_input)
             errors["base"] = error
         options = user_input or entry.options

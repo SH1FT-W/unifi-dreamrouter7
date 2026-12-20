@@ -92,7 +92,7 @@
           "verify_ssl": "Zertifikat prüfen"
         },
         "data_description": {
-          "tracked_clients": "Jeder ausgewählte Client bekommt Anwesenheit, Internetzugang (Sperre), Neu verbinden und seinen Durchsatz, auf einem eigenen Gerät.",
+          "tracked_clients": "Jeder ausgewählte Client bekommt Anwesenheit, Internetzugang (Sperre), Neu verbinden und seinen Durchsatz, auf einem eigenen Gerät. Nicht in der Liste? Gib seine MAC-Adresse ein.",
           "away_seconds": "Handys schlafen im WLAN: Ein Client gilt nach dem letzten Kontakt noch so lange als zu Hause.",
           "speedtest_minutes": "Abstand des Schalters für den automatischen Speedtest.",
           "expected_download": "Geschwindigkeit laut Vertrag, 0 = keine Bewertung.",
@@ -436,6 +436,9 @@
     },
     "entry_not_found": {
       "message": "Wähle den Dream Router (Eintrag), für den die Aktion gilt."
+    },
+    "entry_not_loaded": {
+      "message": "Der Dream Router ist gerade nicht verbunden. Sieh unter Einstellungen → Geräte & Dienste nach."
     },
     "invalid_mac": {
       "message": "Das ist keine gültige MAC-Adresse."
