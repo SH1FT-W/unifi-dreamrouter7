@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.2 – 20.12.2026
+
 - Fixed: Setup and Reconfigure accept the router address as copied from the browser, for example `https://192.168.1.1/` or a link to the Network dashboard. Before, the scheme and path were kept and setup failed with "The router does not answer".
 - Changed: Re-authenticating and Reconfigure explain their fields like the first setup does.
 
