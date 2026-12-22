@@ -9,6 +9,7 @@
 - Fixed: Switches for WiFi, firewall rules, policies, filters, VPN, UPnP, ports, PoE, locate and internet access of clients, the transmit power and the night mode times show their new state right away, like the LEDs already did. Before, a second change within ten seconds snapped back in the dashboard until the next refresh.
 - Fixed: A change sent while an update was running could show the old state for up to a minute.
 - Fixed: When only one part of an update fails, for example a timeout while reading the firewall rules, its entities keep their last values for up to two updates instead of turning unavailable right away. Until now this only covered the update as a whole.
+- Fixed: The diagnostics download also leaves out the router's name, network names of ports, name servers, gateways and every IP or MAC address inside other texts such as the last error.
 
 ## 26.12.4 – 20.12.2026
 

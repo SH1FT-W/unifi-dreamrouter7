@@ -24,6 +24,8 @@ unter `## Unreleased`.
 
 Pfade und Formate stehen in `api.py`; Anmeldung und Zertifikat-Pinning wie bei UNAS. Was dort nicht steht:
 
+- Anmeldung: 403 = falsches Passwort, 499 = Konto verlangt zweiten Faktor, 429 = zu viele Anmeldungen (499 und 429 aus
+  anderen UniFi-Clients bekannt, am UDR7 nicht nachgestellt). Danach wartet `UdrClient` (`LOGIN_*_WAIT`).
 - v2-Objekte, `rest/portforward` und `rest/networkconf` immer vollständig zurück-PUTten (nur `enabled` geändert);
   `radio_table` und `port_overrides` ebenfalls ganz. `stat/alarm` gibt es seit Network 10 nicht mehr (404).
 - `PATCH /api/system` (Display, Nachtmodus) braucht Super Admin, sonst 403.

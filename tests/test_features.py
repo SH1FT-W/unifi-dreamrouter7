@@ -483,6 +483,34 @@ async def test_diagnostics_redacted(hass: HomeAssistant, setup: MockConfigEntry)
         assert secret not in text, secret
 
 
+async def test_diagnostics_hide_network_details(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """stat/health carries more addresses and names than the fixtures; errors can name the resolved address."""
+    health = fixture("health")
+    wan = next(d for d in health["data"] if d["subsystem"] == "wan")
+    wan |= {
+        "gw_name": "Example Home",
+        "gateways": ["203.0.113.1"],
+        "nameservers": ["198.51.100.53", "2001:db8::53"],
+        "additional": {"text": "up via 203.0.113.99 (aa:bb:cc:99:99:99)"},
+    }
+    next(d for d in health["data"] if d["subsystem"] == "lan")["lan_ip"] = "192.0.2.254"
+    devices = fixture("devices")
+    devices["data"][0]["port_table"][0]["network_name"] = "Kids room"
+    mock_router(aioclient_mock, health=health, devices=devices)
+    entry = await _setup(hass)
+    entry.runtime_data.last_update_success = False
+    entry.runtime_data.last_exception = UdrError(
+        "Cannot connect to host unifi.example:443 ssl:False [Connect call failed ('192.0.2.77', 443), 2001:db8::77]"
+    )
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    text = json.dumps(data, default=str)
+    for secret in ("Example Home", "203.0.113", "198.51.100", "2001:db8", "192.0.2", "aa:bb:cc", "Kids room"):
+        assert secret not in text, secret
+    # Still useful: versions and the reason of the error
+    assert "Connect call failed" in data["last_error"]
+    assert data["data"]["devices"][0]["version"] == "5.1.33"
+
+
 @pytest.mark.parametrize(
     ("www_status", "gateway_status", "running"),
     [
