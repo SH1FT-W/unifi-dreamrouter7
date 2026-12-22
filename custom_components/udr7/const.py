@@ -22,6 +22,13 @@ CONFIG_EVERY = 4
 # Systeminfo, UniFi-OS-Firmware und App-Updates ändern sich selten: jede 20. Runde = alle 5 Minuten
 SLOW_EVERY = 20
 HTTP_TIMEOUT = 20
+# Seconds without a new login after a failed one. Rejected (password, two-factor login): a new password comes with a
+# new client after the reauthentication, so this only limits commands that keep coming. Locked (HTTP 429): doubled
+# each time unless the router says how long. Session not accepted right after a login: the Network app is starting.
+LOGIN_REJECTED_WAIT = 15 * 60
+LOGIN_LOCK_WAIT = 60
+LOGIN_LOCK_WAIT_MAX = 15 * 60
+RELOGIN_WAIT = 60
 # A single slow or failed poll (timeout, HTTP 502/503 while UniFi OS is busy) keeps the last values; only this many
 # failed polls in a row make the entities unavailable
 FAILED_POLLS_TOLERATED = 2

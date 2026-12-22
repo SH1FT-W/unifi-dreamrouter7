@@ -216,12 +216,12 @@ async def test_login_rejected_starts_reauth(
 async def test_session_still_rejected_is_unavailable(
     hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """401 trotz frischer Anmeldung (Network-App startet noch): nicht verfügbar, kein Reauth."""
+    """401 despite a fresh login (Network app still starting): unavailable, no reauth, no login per poll."""
     aioclient_mock.clear_requests()
     aioclient_mock.get(f"{API}/stat/health", status=401)
     mock_router(aioclient_mock, clear=False)
     await _fail(hass, setup)
-    assert len(calls(aioclient_mock, "POST", "/api/auth/login")) == FAILED_POLLS_TOLERATED + 1
+    assert len(calls(aioclient_mock, "POST", "/api/auth/login")) == 1
     assert hass.states.get(LATENCY).state == STATE_UNAVAILABLE
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 

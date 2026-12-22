@@ -61,6 +61,8 @@
     "error": {
       "cannot_connect": "Il router non risponde o il certificato è stato rifiutato. Controlla l'indirizzo e l'opzione del certificato.",
       "invalid_auth": "Nome utente o password errati.",
+      "two_factor": "L’account richiede un secondo fattore. Usa un account UniFi OS locale senza autenticazione a due fattori.",
+      "login_locked": "Troppi accessi: il router non ne accetta per un po’, nemmeno con la password corretta. Attendi qualche minuto e riprova.",
       "unknown_site": "UniFi Network non conosce questo sito.",
       "no_permission": "L'accesso funziona, ma l'account non ha accesso a UniFi Network.",
       "cert_changed": "Il router mostra un certificato diverso da quello della configurazione. Controlla l'avviso di riparazione in Impostazioni → Riparazioni.",
@@ -106,6 +108,8 @@
     "error": {
       "cannot_connect": "Il router non risponde o il certificato è stato rifiutato. Controlla l'indirizzo e l'opzione del certificato.",
       "invalid_auth": "Nome utente o password errati.",
+      "two_factor": "L’account richiede un secondo fattore. Usa un account UniFi OS locale senza autenticazione a due fattori.",
+      "login_locked": "Troppi accessi: il router non ne accetta per un po’, nemmeno con la password corretta. Attendi qualche minuto e riprova.",
       "unknown_site": "UniFi Network non conosce questo sito.",
       "no_permission": "L'accesso funziona, ma l'account non ha accesso a UniFi Network.",
       "cert_changed": "Il router mostra un certificato diverso da quello della configurazione. Controlla l'avviso di riparazione in Impostazioni → Riparazioni.",

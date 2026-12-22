@@ -61,6 +61,8 @@
     "error": {
       "cannot_connect": "El router no responde o se rechazó el certificado. Comprueba la dirección y la opción del certificado.",
       "invalid_auth": "El usuario o la contraseña no son correctos.",
+      "two_factor": "La cuenta pide un segundo factor. Usa una cuenta local de UniFi OS sin inicio de sesión en dos pasos.",
+      "login_locked": "Demasiados inicios de sesión: el router no acepta ninguno durante un tiempo, ni siquiera con la contraseña correcta. Espera unos minutos y vuelve a intentarlo.",
       "unknown_site": "UniFi Network no conoce este sitio.",
       "no_permission": "El inicio de sesión funciona, pero la cuenta no tiene acceso a UniFi Network.",
       "cert_changed": "El router muestra un certificado distinto al de la configuración. Revisa el aviso de reparación en Ajustes → Reparaciones.",
@@ -106,6 +108,8 @@
     "error": {
       "cannot_connect": "El router no responde o se rechazó el certificado. Comprueba la dirección y la opción del certificado.",
       "invalid_auth": "El usuario o la contraseña no son correctos.",
+      "two_factor": "La cuenta pide un segundo factor. Usa una cuenta local de UniFi OS sin inicio de sesión en dos pasos.",
+      "login_locked": "Demasiados inicios de sesión: el router no acepta ninguno durante un tiempo, ni siquiera con la contraseña correcta. Espera unos minutos y vuelve a intentarlo.",
       "unknown_site": "UniFi Network no conoce este sitio.",
       "no_permission": "El inicio de sesión funciona, pero la cuenta no tiene acceso a UniFi Network.",
       "cert_changed": "El router muestra un certificado distinto al de la configuración. Revisa el aviso de reparación en Ajustes → Reparaciones.",

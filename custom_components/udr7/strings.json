@@ -61,6 +61,8 @@
     "error": {
       "cannot_connect": "The router does not answer or the certificate was rejected. Check the address and the certificate option.",
       "invalid_auth": "Username or password is wrong.",
+      "two_factor": "The account asks for a second factor. Use a local UniFi OS account without two-factor login.",
+      "login_locked": "Too many logins: the router accepts none for a while, not even with the right password. Wait a few minutes, then try again.",
       "unknown_site": "UniFi Network does not know this site.",
       "no_permission": "Login works, but the account has no access to UniFi Network.",
       "cert_changed": "The router shows a different certificate than at setup. Check the repair notice under Settings → Repairs.",
@@ -106,6 +108,8 @@
     "error": {
       "cannot_connect": "The router does not answer or the certificate was rejected. Check the address and the certificate option.",
       "invalid_auth": "Username or password is wrong.",
+      "two_factor": "The account asks for a second factor. Use a local UniFi OS account without two-factor login.",
+      "login_locked": "Too many logins: the router accepts none for a while, not even with the right password. Wait a few minutes, then try again.",
       "unknown_site": "UniFi Network does not know this site.",
       "no_permission": "Login works, but the account has no access to UniFi Network.",
       "cert_changed": "The router shows a different certificate than at setup. Check the repair notice under Settings → Repairs.",

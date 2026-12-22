@@ -25,7 +25,7 @@ from typing import Any
 import aiohttp
 from yarl import URL
 
-from .const import HTTP_TIMEOUT
+from .const import HTTP_TIMEOUT, LOGIN_LOCK_WAIT, LOGIN_LOCK_WAIT_MAX, LOGIN_REJECTED_WAIT, RELOGIN_WAIT
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +41,14 @@ class UdrError(Exception):
 
 class UdrAuthError(UdrError):
     """Anmeldung abgelehnt: Benutzername oder Passwort falsch."""
+
+
+class UdrTwoFactorError(UdrAuthError):
+    """The account asks for a second factor (HTTP 499); the integration needs a local account without one."""
+
+
+class UdrLoginLockedError(UdrError):
+    """Too many logins (HTTP 429): the router accepts no login for a while, not even with the right password."""
 
 
 class UdrPermissionError(UdrError):
@@ -406,7 +414,7 @@ class Wlan:
     id: str
     name: str
     enabled: bool
-    passphrase: str | None
+    passphrase: str | None = field(repr=False)
     security: str
     hidden: bool
     guest: bool
@@ -573,6 +581,13 @@ class UdrClient:
         # Header aus der Anmeldung (Cookie TOKEN + X-Csrf-Token); None = nicht angemeldet
         self._auth: dict[str, str] | None = None
         self._login_lock = asyncio.Lock()
+        # Failed login: until this time (monotonic) no further attempt, every request fails with the same error.
+        # Without it each command and each of the parallel rule requests tried the wrong password again, and a
+        # locked login was retried every 15 s, which ends in (or prolongs) the router's own lock.
+        self._login_wait: tuple[float, type[UdrError], str] | None = None
+        self._login_locks = 0
+        # Session not accepted although the login just worked: no new login before this time (monotonic)
+        self._relogin_after = 0.0
 
     @property
     def base_url(self) -> str:
@@ -595,6 +610,11 @@ class UdrClient:
         async with self._login_lock:
             if self._auth is not None and not force:
                 return  # parallele Anfrage hat sich schon angemeldet
+            if self._login_wait is not None:
+                until, error, message = self._login_wait
+                if time.monotonic() < until:
+                    raise error(message)
+                self._login_wait = None
             self._check_open()
             try:
                 async with asyncio.timeout(HTTP_TIMEOUT):
@@ -605,9 +625,19 @@ class UdrClient:
                         allow_redirects=False,
                     )
                     async with resp:
-                        # Falsches Passwort meldet UniFi OS mit 403 (nicht 401), Sperre nach Fehlversuchen mit 429
+                        # UniFi OS reports a wrong password with 403 (not 401), an account with two-factor login
+                        # with 499 and too many logins with 429
+                        if resp.status == 499:
+                            raise self._stop_logins(LOGIN_REJECTED_WAIT, UdrTwoFactorError, "two-factor login")
                         if resp.status in (400, 401, 403):
-                            raise UdrAuthError("login rejected")
+                            raise self._stop_logins(LOGIN_REJECTED_WAIT, UdrAuthError, "login rejected")
+                        if resp.status == 429:
+                            wait = (
+                                _retry_after(resp.headers.get("Retry-After")) or LOGIN_LOCK_WAIT * 2**self._login_locks
+                            )
+                            self._login_locks = min(self._login_locks + 1, 10)
+                            wait = min(max(wait, LOGIN_LOCK_WAIT), LOGIN_LOCK_WAIT_MAX)
+                            raise self._stop_logins(wait, UdrLoginLockedError, "too many logins (HTTP 429)")
                         if resp.status != 200:
                             raise UdrError(f"login: HTTP {resp.status}")
                         auth: dict[str, str] = {}
@@ -616,6 +646,7 @@ class UdrClient:
                         if csrf := resp.headers.get("X-Csrf-Token") or resp.headers.get("X-Updated-Csrf-Token"):
                             auth["X-Csrf-Token"] = csrf
                         self._auth = auth
+                        self._login_locks = 0
             except aiohttp.ServerFingerprintMismatch as err:
                 raise UdrCertificateError(err.got.hex()) from err
             except (TimeoutError, aiohttp.ClientError) as err:
@@ -625,6 +656,11 @@ class UdrClient:
                 if not self._session.closed:
                     raise
                 raise UdrError("session closed (integration unloaded or Home Assistant stopping)") from err
+
+    def _stop_logins(self, seconds: float, error: type[UdrError], message: str) -> UdrError:
+        """No further login for `seconds`; returns the error to raise now and for every request until then."""
+        self._login_wait = (time.monotonic() + seconds, error, message)
+        return error(message)
 
     async def _request(self, method: str, path: str, json: Any = None, *, relogin: bool = True) -> Any:
         if self._auth is None:
@@ -646,7 +682,7 @@ class UdrClient:
                 )
                 async with resp:
                     text = await resp.text()
-                    if resp.status == 401 and relogin:
+                    if resp.status == 401 and relogin and time.monotonic() >= self._relogin_after:
                         # Sitzung abgelaufen: einmal neu anmelden. Laufen mehrere Anfragen parallel in den 401,
                         # meldet sich nur die erste neu an; die anderen wiederholen nur (sonst sperrt UniFi OS mit 429)
                         if self._auth is used:
@@ -655,7 +691,10 @@ class UdrClient:
                     if "api.err.NoSiteContext" in text:
                         raise UdrSiteError(f"site {self.site} unknown")
                     if resp.status == 401:
-                        # Die Anmeldung selbst klappte gerade, nur die Anfrage nicht: Network-App startet noch
+                        # The login itself just worked, only the request did not: the Network app is still starting.
+                        # Keep the session and ask with it again; a login per poll would trigger the login lock.
+                        if not relogin:
+                            self._relogin_after = time.monotonic() + RELOGIN_WAIT
                         raise UdrError(f"{path}: session not accepted (HTTP 401)")
                     if resp.status == 403:
                         raise UdrPermissionError(f"{path}: permission denied (HTTP 403)")
@@ -979,6 +1018,11 @@ class UdrClient:
 
     async def reboot_console(self) -> None:
         await self._request("POST", "/api/system/reboot")
+
+
+def _retry_after(value: str | None) -> float:
+    """Retry-After header in seconds; 0 if missing or given as a date."""
+    return float(value) if value and value.isascii() and value.isdigit() else 0
 
 
 def _error_text(text: str) -> str:

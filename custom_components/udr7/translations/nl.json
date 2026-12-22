@@ -61,6 +61,8 @@
     "error": {
       "cannot_connect": "De router antwoordt niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
       "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "two_factor": "Het account vraagt om een tweede factor. Gebruik een lokaal UniFi OS-account zonder tweestapsverificatie.",
+      "login_locked": "Te veel aanmeldingen: de router accepteert er een tijdje geen, ook niet met het juiste wachtwoord. Wacht een paar minuten en probeer het opnieuw.",
       "unknown_site": "UniFi Network kent deze site niet.",
       "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Network.",
       "cert_changed": "De router toont een ander certificaat dan bij het instellen. Bekijk de reparatiemelding onder Instellingen → Reparaties.",
@@ -106,6 +108,8 @@
     "error": {
       "cannot_connect": "De router antwoordt niet of het certificaat is geweigerd. Controleer het adres en de certificaatoptie.",
       "invalid_auth": "Gebruikersnaam of wachtwoord is onjuist.",
+      "two_factor": "Het account vraagt om een tweede factor. Gebruik een lokaal UniFi OS-account zonder tweestapsverificatie.",
+      "login_locked": "Te veel aanmeldingen: de router accepteert er een tijdje geen, ook niet met het juiste wachtwoord. Wacht een paar minuten en probeer het opnieuw.",
       "unknown_site": "UniFi Network kent deze site niet.",
       "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Network.",
       "cert_changed": "De router toont een ander certificaat dan bij het instellen. Bekijk de reparatiemelding onder Instellingen → Reparaties.",

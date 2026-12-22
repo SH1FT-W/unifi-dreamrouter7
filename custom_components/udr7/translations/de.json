@@ -61,6 +61,8 @@
     "error": {
       "cannot_connect": "Der Router antwortet nicht oder das Zertifikat wurde abgelehnt. Prüfe die Adresse und die Zertifikatsoption.",
       "invalid_auth": "Benutzername oder Passwort ist falsch.",
+      "two_factor": "Das Konto verlangt einen zweiten Faktor. Ein lokales UniFi-OS-Konto ohne Zwei-Faktor-Anmeldung verwenden.",
+      "login_locked": "Zu viele Anmeldungen: Der Router nimmt eine Zeit lang keine an, auch nicht mit dem richtigen Passwort. Ein paar Minuten warten, dann erneut versuchen.",
       "unknown_site": "UniFi Network kennt diese Site nicht.",
       "no_permission": "Die Anmeldung klappt, aber das Konto hat keinen Zugriff auf UniFi Network.",
       "cert_changed": "Der Router zeigt ein anderes Zertifikat als bei der Einrichtung. Sieh dir den Hinweis unter Einstellungen → Reparaturen an.",
@@ -106,6 +108,8 @@
     "error": {
       "cannot_connect": "Der Router antwortet nicht oder das Zertifikat wurde abgelehnt. Prüfe die Adresse und die Zertifikatsoption.",
       "invalid_auth": "Benutzername oder Passwort ist falsch.",
+      "two_factor": "Das Konto verlangt einen zweiten Faktor. Ein lokales UniFi-OS-Konto ohne Zwei-Faktor-Anmeldung verwenden.",
+      "login_locked": "Zu viele Anmeldungen: Der Router nimmt eine Zeit lang keine an, auch nicht mit dem richtigen Passwort. Ein paar Minuten warten, dann erneut versuchen.",
       "unknown_site": "UniFi Network kennt diese Site nicht.",
       "no_permission": "Die Anmeldung klappt, aber das Konto hat keinen Zugriff auf UniFi Network.",
       "cert_changed": "Der Router zeigt ein anderes Zertifikat als bei der Einrichtung. Sieh dir den Hinweis unter Einstellungen → Reparaturen an.",

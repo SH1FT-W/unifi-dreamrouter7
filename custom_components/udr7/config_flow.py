@@ -18,7 +18,15 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 import voluptuous as vol
 
 from . import async_read_fingerprint, create_client, verify_ssl_option
-from .api import UdrAuthError, UdrCertificateError, UdrError, UdrPermissionError, UdrSiteError
+from .api import (
+    UdrAuthError,
+    UdrCertificateError,
+    UdrError,
+    UdrLoginLockedError,
+    UdrPermissionError,
+    UdrSiteError,
+    UdrTwoFactorError,
+)
 from .const import (
     CONF_AWAY_SECONDS,
     CONF_EXPECTED_DOWNLOAD,
@@ -76,8 +84,12 @@ async def validate(
     client = create_client(hass, data, verify_ssl=verify_ssl)
     try:
         devices = await client.devices()
+    except UdrTwoFactorError:
+        return "two_factor", None, ""
     except UdrAuthError:
         return "invalid_auth", None, ""
+    except UdrLoginLockedError:
+        return "login_locked", None, ""
     except UdrSiteError:
         return "unknown_site", None, ""
     except UdrPermissionError:
@@ -136,7 +148,7 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="discovery_confirm",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_USERNAME): str,
+                    vol.Required(CONF_USERNAME, default=(user_input or {}).get(CONF_USERNAME, vol.UNDEFINED)): str,
                     vol.Required(CONF_PASSWORD): _PASSWORD,
                     vol.Optional(CONF_VERIFY_SSL, default=False): bool,
                 }

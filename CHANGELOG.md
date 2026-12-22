@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed: After a rejected login the integration no longer tries the same password again with every action, automation and parallel request (up to eight times within one update). It waits for the new password, or 15 minutes, so the router does not lock the account.
+- Fixed: When the router answers "too many logins" (HTTP 429), the integration waits a minute before it tries again, longer each time, instead of every 15 seconds. The same goes for a session that is not accepted while the Network app starts.
+- Added: Setup, re-authenticating and Reconfigure say when the account asks for a second factor and when the router is refusing logins for a while. Both used to read "The router does not answer".
+
 ## 26.12.4 – 20.12.2026
 
 - Fixed: A client typed into Configure by its MAC address with dashes, for example `AA-BB-CC-DD-EE-FF` as Windows shows it, is now tracked. Before, it got entities that never matched a client of the router and stayed away. Typed addresses are now stored as UniFi reports them.
