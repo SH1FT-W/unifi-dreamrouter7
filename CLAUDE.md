@@ -9,16 +9,13 @@ UniFi-Integration. Entwickelt und geprüft an einem UDR7 mit U7 Lite und USW Fle
 - Repo ist **öffentlich**: nichts Persönliches ins Repo (keine Namen, echten IPs/MACs, Seriennummern, WLAN-Namen,
   Regelnamen, Heimnetz-Details, lokalen Pfade). Testdaten bleiben fiktiv (192.0.2.x, 203.0.113.7, 2001:db8::,
   aa:bb:cc:…, „Example ISP“ ASN 64500).
-- README, CHANGELOG, Release-Notizen, Issue- und Commit-Texte auf Englisch, ohne Gedankenstriche im Fließtext.
-  Code-Kommentare englisch (bestehende deutsche nur bei Änderungen an der Datei mit übersetzen).
-- Lokal committen ok, Push und Releases nur nach Rückfrage. Prod-HA nur auf ausdrücklichen Wunsch anfassen.
+- README, CHANGELOG, Release-Notizen, Issue- und Commit-Texte auf Englisch.
 - Qualität: Platin der HA Integration Quality Scale ist die Untergrenze (`quality_scale.yaml` mitpflegen).
 - Live-Tests am echten Router nur mit dem Besitzer: harmlose Schaltbefehle (LED, Gerät suchen, freier Port) ok,
   nichts, was das Internet unterbricht (WAN, Firewall, Neustart, Updates, Speedtest belastet den Anschluss).
 
 ## Version
-Versionen über `tools/next-version` (globale Regeln). CHANGELOG `## YY.M.N – DD.MM.YYYY` (englisch), offene Punkte
-unter `## Unreleased`.
+CHANGELOG `## YY.M.N – DD.MM.YYYY` (englisch).
 
 ## Schnittstelle (22.10.2026, Network 10.6.106 auf UniFi OS 5.1.33)
 
