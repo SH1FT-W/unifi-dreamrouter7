@@ -41,6 +41,7 @@ async def test_dhcp_flow(hass: HomeAssistant, aioclient_mock: AiohttpClientMocke
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {**ENTRY_DATA, "fingerprint": FINGERPRINT}
+    assert result["options"] == {"speedtest_minutes": 1440, "verify_ssl": False}
     assert result["result"].unique_id == GW
 
 

@@ -46,6 +46,9 @@ SPEEDTEST_CHECK = timedelta(minutes=5)
 CONF_TRACKED_CLIENTS = "tracked_clients"
 CONF_SPEEDTEST_MINUTES = "speedtest_minutes"
 DEFAULT_SPEEDTEST_MINUTES = 60
+# Stored when a router is set up: a speed test every hour costs a lot of data on a fast line. Entries from before
+# 26.12.6 have no stored value and stay at DEFAULT_SPEEDTEST_MINUTES
+NEW_ENTRY_SPEEDTEST_MINUTES = 24 * 60
 # Erwartete Geschwindigkeit laut Vertrag (Mbit/s, 0 = keine Bewertung) und erlaubte Abweichung in %
 CONF_EXPECTED_DOWNLOAD = "expected_download"
 CONF_EXPECTED_UPLOAD = "expected_upload"

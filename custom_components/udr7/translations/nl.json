@@ -96,7 +96,7 @@
         "data_description": {
           "tracked_clients": "Elke gekozen client krijgt op een eigen apparaat aanwezigheid, internettoegang (blokkeren), opnieuw verbinden en zijn doorvoer. Staat hij niet in de lijst? Typ zijn MAC-adres.",
           "away_seconds": "Telefoons slapen op wifi: een client geldt zo lang na het laatste contact nog als thuis.",
-          "speedtest_minutes": "Interval van de schakelaar voor de automatische snelheidstest.",
+          "speedtest_minutes": "Interval van de schakelaar voor de automatische snelheidstest, 1440 = eenmaal per dag. Elke test verbruikt data.",
           "expected_download": "Snelheid waarvoor je betaalt, 0 = geen beoordeling.",
           "expected_upload": "Snelheid waarvoor je betaalt, 0 = geen beoordeling.",
           "tolerance": "Afwijking die nog als verwacht geldt.",

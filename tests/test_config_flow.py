@@ -31,7 +31,7 @@ async def test_user_flow(hass: HomeAssistant, router: AiohttpClientMocker) -> No
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Dream Router 7"
     assert result["data"] == {**ENTRY_DATA, "fingerprint": FINGERPRINT}
-    assert result["options"] == {"verify_ssl": False}
+    assert result["options"] == {"speedtest_minutes": 1440, "verify_ssl": False}
     assert result["result"].unique_id == GW
 
 
@@ -110,7 +110,7 @@ async def test_user_flow_verify_ssl(hass: HomeAssistant, router: AiohttpClientMo
         result = await hass.config_entries.flow.async_configure(await _start(hass), {**ENTRY_DATA, "verify_ssl": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == ENTRY_DATA
-    assert result["options"] == {"verify_ssl": True}
+    assert result["options"] == {"speedtest_minutes": 1440, "verify_ssl": True}
     assert session.call_args.kwargs["verify_ssl"] is True
     assert isinstance(session.call_args.kwargs["cookie_jar"], aiohttp.DummyCookieJar)
     # Flow check: released by us (detach); entry setup: released by HA on unload
@@ -296,3 +296,19 @@ async def test_reconfigure_unchanged_reloads(
     assert setup.state is ConfigEntryState.LOADED
     assert setup.runtime_data is not coordinator
     await hass.config_entries.async_unload(setup.entry_id)
+
+
+async def test_options_refuse_client_without_mac(hass: HomeAssistant, setup: MockConfigEntry) -> None:
+    """A typed name would become a client that never matches; the rest of the form stays filled in."""
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    typed = {"tracked_clients": [PHONE, "Mum's phone"], "away_seconds": 600, "speedtest_minutes": 30, "tolerance": 10}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], typed)
+    assert result["errors"] == {"tracked_clients": "invalid_mac"}
+    defaults = {str(key): key.default() for key in result["data_schema"].schema}
+    assert defaults["away_seconds"] == 600
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**typed, "tracked_clients": [PHONE, "AA-BB-CC-DD-EE-99"]}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert setup.options["tracked_clients"] == [PHONE, "aa:bb:cc:dd:ee:99"]
+    await hass.async_block_till_done()

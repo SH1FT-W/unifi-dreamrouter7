@@ -44,9 +44,13 @@ from .const import (
     DEFAULT_TOLERANCE,
     DOMAIN,
 )
+    NEW_ENTRY_SPEEDTEST_MINUTES,
 from .entity import normalize_mac
 
 _PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
+# Options every newly set up router starts with
+NEW_ENTRY_OPTIONS = {CONF_SPEEDTEST_MINUTES: NEW_ENTRY_SPEEDTEST_MINUTES}
+_MAC = re.compile(r"([0-9a-f]{2}:){5}[0-9a-f]{2}")
 
 
 def _host(value: str) -> str:
@@ -142,7 +146,7 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
             data, options = _split({CONF_HOST: self._host, CONF_SITE: DEFAULT_SITE, **user_input})
             error, mac, name = await validate(self.hass, data, verify_ssl=options[CONF_VERIFY_SSL])
             if error is None and mac == self.unique_id:
-                return self.async_create_entry(title=name, data=data, options=options)
+                return self.async_create_entry(title=name, data=data, options={**NEW_ENTRY_OPTIONS, **options})
             errors["base"] = error or "wrong_device"
         return self.async_show_form(
             step_id="discovery_confirm",
@@ -166,7 +170,7 @@ class UdrConfigFlow(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(mac)
                 # A running entry reloads for the new address through its update listener
                 self._abort_if_unique_id_configured(updates={CONF_HOST: data[CONF_HOST]}, reload_on_update=False)
-                return self.async_create_entry(title=name, data=data, options=options)
+                return self.async_create_entry(title=name, data=data, options={**NEW_ENTRY_OPTIONS, **options})
             errors["base"] = error or "unknown"
         defaults = user_input or {}
         return self.async_show_form(

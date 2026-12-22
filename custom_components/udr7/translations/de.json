@@ -96,7 +96,7 @@
         "data_description": {
           "tracked_clients": "Jeder ausgewählte Client bekommt Anwesenheit, Internetzugang (Sperre), Neu verbinden und seinen Durchsatz, auf einem eigenen Gerät. Nicht in der Liste? Gib seine MAC-Adresse ein.",
           "away_seconds": "Handys schlafen im WLAN: Ein Client gilt nach dem letzten Kontakt noch so lange als zu Hause.",
-          "speedtest_minutes": "Abstand des Schalters für den automatischen Speedtest.",
+          "speedtest_minutes": "Abstand des Schalters für den automatischen Speedtest, 1440 = einmal am Tag. Jeder Test verbraucht Datenvolumen.",
           "expected_download": "Geschwindigkeit laut Vertrag, 0 = keine Bewertung.",
           "expected_upload": "Geschwindigkeit laut Vertrag, 0 = keine Bewertung.",
           "tolerance": "Abweichung, die noch als wie erwartet gilt.",

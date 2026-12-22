@@ -96,7 +96,7 @@
         "data_description": {
           "tracked_clients": "Cada cliente seleccionado obtiene, en su propio dispositivo, presencia, acceso a internet (bloqueo), reconexión y su tráfico. ¿No está en la lista? Escribe su dirección MAC.",
           "away_seconds": "Los móviles duermen en la wifi: un cliente cuenta como en casa durante este tiempo tras su último contacto.",
-          "speedtest_minutes": "Intervalo del interruptor de prueba de velocidad automática.",
+          "speedtest_minutes": "Intervalo del interruptor de prueba de velocidad automática, 1440 = una vez al día. Cada prueba consume datos.",
           "expected_download": "Velocidad que pagas, 0 = sin valoración.",
           "expected_upload": "Velocidad que pagas, 0 = sin valoración.",
           "tolerance": "Desviación que aún cuenta como esperada.",

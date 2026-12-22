@@ -96,7 +96,7 @@
         "data_description": {
           "tracked_clients": "Ogni client selezionato riceve, su un proprio dispositivo, presenza, accesso a internet (blocco), riconnessione e il suo traffico. Non è nell'elenco? Digita il suo indirizzo MAC.",
           "away_seconds": "I telefoni dormono sul Wi-Fi: un client conta come a casa per questo tempo dopo l'ultimo contatto.",
-          "speedtest_minutes": "Intervallo dell'interruttore del test di velocità automatico.",
+          "speedtest_minutes": "Intervallo dell'interruttore del test di velocità automatico, 1440 = una volta al giorno. Ogni test consuma dati.",
           "expected_download": "Velocità che paghi, 0 = nessuna valutazione.",
           "expected_upload": "Velocità che paghi, 0 = nessuna valutazione.",
           "tolerance": "Scostamento che conta ancora come previsto.",

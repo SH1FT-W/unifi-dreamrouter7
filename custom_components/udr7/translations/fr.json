@@ -96,7 +96,7 @@
         "data_description": {
           "tracked_clients": "Chaque client sélectionné obtient, sur son propre appareil, la présence, l'accès à Internet (blocage), la reconnexion et son débit. Absent de la liste ? Saisissez son adresse MAC.",
           "away_seconds": "Les téléphones se mettent en veille sur le Wi-Fi : un client compte comme présent pendant cette durée après son dernier contact.",
-          "speedtest_minutes": "Intervalle de l'interrupteur de test de débit automatique.",
+          "speedtest_minutes": "Intervalle de l'interrupteur de test de débit automatique, 1440 = une fois par jour. Chaque test consomme des données.",
           "expected_download": "Débit pour lequel vous payez, 0 = pas d'évaluation.",
           "expected_upload": "Débit pour lequel vous payez, 0 = pas d'évaluation.",
           "tolerance": "Écart qui compte encore comme conforme.",

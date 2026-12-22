@@ -56,7 +56,7 @@ You need a **local** UniFi OS account with admin rights in UniFi Network. UI acc
 |:--|:--|
 | Clients | Clients that get presence, internet access, reconnect and throughput. A client missing from the list can be typed in by its MAC address |
 | Away after | A client counts as home this long after its last contact (phones sleep on WiFi), 300 s by default |
-| Automatic speed test every | Interval of the automatic speed test switch, 60 minutes by default |
+| Automatic speed test every | Interval of the automatic speed test switch, 1440 minutes (once a day) for a newly added router. A test uses real data, on a fast line a gigabyte or more. Routers added before 26.12.6 keep the interval they had, 60 minutes unless changed |
 | Contracted download, upload | The speed you pay for; 0 = no comparison |
 | Tolerance | Deviation that still counts as "as expected", 10 % by default |
 | New devices also on LAN | Off: "New device connected" only for WiFi devices. On: also for devices connected by cable |

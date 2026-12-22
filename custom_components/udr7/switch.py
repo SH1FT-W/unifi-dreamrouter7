@@ -321,7 +321,7 @@ class ClientBlockSwitch(ClientEntity, SwitchEntity):
 
 
 class AutoSpeedtestSwitch(UdrEntity, SwitchEntity, RestoreEntity):
-    """Automatic speed test in the configured interval (options, hourly by default).
+    """Automatic speed test in the configured interval (options; once a day for new entries).
 
     The interval counts from the router's last speed test (also one started elsewhere), checked every
     SPEEDTEST_CHECK. A plain interval timer started again with every restart of Home Assistant or reload of the
