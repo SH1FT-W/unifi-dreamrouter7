@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .api import UdrData, Wlan
 from .const import DOMAIN
 from .coordinator import UdrConfigEntry, UdrCoordinator
-from .entity import UdrEntity, track_new_items
+from .entity import WlanEntity, track_new_items
 
 PARALLEL_UPDATES = 1
 
@@ -36,7 +36,7 @@ async def async_setup_entry(
     )
 
 
-class WlanPassword(UdrEntity, TextEntity):
+class WlanPassword(WlanEntity, TextEntity):
     _attr_entity_category = EntityCategory.CONFIG
     _attr_mode = TextMode.PASSWORD
     _attr_native_min = MIN_PASSPHRASE
@@ -44,14 +44,7 @@ class WlanPassword(UdrEntity, TextEntity):
     _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator: UdrCoordinator, wlan: Wlan) -> None:
-        super().__init__(coordinator, f"wlan_{wlan.id}_password")
-        self._attr_translation_key = "wlan_password"
-        self._attr_translation_placeholders = {"name": wlan.name}
-        self._id = wlan.id
-
-    @property
-    def available(self) -> bool:
-        return super().available and self._id in self.coordinator.data.wlans
+        super().__init__(coordinator, wlan, "wlan_password", "_password")
 
     @property
     def native_value(self) -> str | None:
@@ -60,7 +53,7 @@ class WlanPassword(UdrEntity, TextEntity):
         return None
 
     async def async_set_value(self, value: str) -> None:
-        wlan = self.coordinator.data.wlans.get(self._id)
+        wlan = self.wlan
         if wlan is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="item_missing")
 

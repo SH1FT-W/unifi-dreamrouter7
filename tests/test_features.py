@@ -652,3 +652,65 @@ async def test_wlan_qr_code_rebuilt_in_executor(hass: HomeAssistant, aioclient_m
         assert len(built) == 2
         assert b"P:new-pass;" in (await async_get_image(hass, entity_id)).content
         assert hass.states.get(entity_id).state != updated
+
+
+# --- Renamed in UniFi Network --------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("source", "item", "entity_id", "shown"),
+    [
+        ("wlans", 0, "switch.dream_router_7_wifi_example_wifi", "Dream Router 7 WiFi New name"),
+        ("firewall_policies", 0, "switch.dream_router_7_firewall_allow_example", "Dream Router 7 Firewall New name"),
+        (
+            "port_forwards",
+            0,
+            "switch.dream_router_7_port_forward_example_forward",
+            "Dream Router 7 Port forward New name",
+        ),
+    ],
+)
+async def test_new_name_without_reload(
+    hass: HomeAssistant,
+    setup: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    source: str,
+    item: int,
+    entity_id: str,
+    shown: str,
+) -> None:
+    """The entity takes the new name; entity ID and history stay."""
+    renamed = fixture(source)
+    entry = (renamed["data"] if isinstance(renamed, dict) else renamed)[item]
+    entry["name"] = "New name"
+    mock_router(aioclient_mock, **{source: renamed})
+    setup.runtime_data._full_refresh = True
+    await _tick(hass, setup)
+    assert hass.states.get(entity_id).attributes["friendly_name"] == shown
+    registered = er.async_get(hass).async_get(entity_id)
+    assert registered is not None and registered.original_name == shown.removeprefix("Dream Router 7 ")
+    # A name of the user's own wins, also over the next one from UniFi
+    er.async_get(hass).async_update_entity(entity_id, name="Mine")
+    await hass.async_block_till_done()
+    mine = hass.states.get(entity_id).attributes["friendly_name"]
+    mock_router(aioclient_mock)
+    setup.runtime_data._full_refresh = True
+    await _tick(hass, setup)
+    assert hass.states.get(entity_id).attributes["friendly_name"] == mine
+
+
+async def test_new_port_and_device_name_and_firmware_without_reload(
+    hass: HomeAssistant, setup: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    devices = fixture("devices")
+    switch = next(d for d in devices["data"] if d["mac"] == SW)
+    switch.update(name="Office switch", displayable_version="9.9.9")
+    next(p for p in switch["port_table"] if p["port_idx"] == 2)["name"] = "Printer"
+    entity_id = er.async_get(hass).async_get_entity_id("switch", DOMAIN, f"{SW}_port_2_enabled")
+    assert entity_id is not None
+    mock_router(aioclient_mock, devices=devices)
+    setup.runtime_data._full_refresh = True
+    await _tick(hass, setup)
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, SW), setup.entry_id)
+    assert device is not None and (device.name, device.sw_version) == ("Office switch", "9.9.9")
+    assert hass.states.get(entity_id).attributes["friendly_name"] == "Office switch Printer"

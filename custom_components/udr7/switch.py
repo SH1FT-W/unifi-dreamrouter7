@@ -27,6 +27,7 @@ from .entity import (
     DeviceEntity,
     RuleEntity,
     UdrEntity,
+    WlanEntity,
     device_keys,
     rule_keys,
     track_new_items,
@@ -81,22 +82,11 @@ async def async_setup_entry(
     entry.async_on_unload(track_new_items(coordinator, device_keys, _device_entities, async_add_entities))
 
 
-class WlanSwitch(UdrEntity, SwitchEntity):
+class WlanSwitch(WlanEntity, SwitchEntity):
     """WLAN ein/aus (z. B. Gäste-WLAN nur bei Besuch)."""
 
     def __init__(self, coordinator: UdrCoordinator, wlan: Wlan) -> None:
-        super().__init__(coordinator, f"wlan_{wlan.id}")
-        self._attr_translation_key = "wlan"
-        self._attr_translation_placeholders = {"name": wlan.name}
-        self._id = wlan.id
-
-    @property
-    def wlan(self) -> Wlan | None:
-        return self.coordinator.data.wlans.get(self._id)
-
-    @property
-    def available(self) -> bool:
-        return super().available and self.wlan is not None
+        super().__init__(coordinator, wlan, "wlan")
 
     @property
     def is_on(self) -> bool | None:

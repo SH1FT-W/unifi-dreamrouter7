@@ -7,7 +7,7 @@ from typing import Any
 
 import aiohttp
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
@@ -104,6 +104,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: UdrConfigEntry) -> bool:
         config_entry_id=entry.entry_id, **registry_kwargs(hub_device_info(coordinator))
     )
     coordinator.device_id = device.id
+
+    @callback
+    def _update_devices() -> None:
+        # Name and firmware on the device pages follow UniFi without a reload (no change, no write)
+        for unifi_device in coordinator.data.devices.values():
+            ident = hub_identifier(coordinator) if unifi_device.is_gateway else (DOMAIN, unifi_device.mac)
+            if (known := registry.async_get_device_by_identifier(ident, entry.entry_id)) is None:
+                continue
+            registry.async_update_device(
+                known.id,
+                name=unifi_device.name or known.name,
+                sw_version=unifi_device.version or known.sw_version,
+            )
+
+    entry.async_on_unload(coordinator.async_add_listener(_update_devices))
     # Client devices before the platforms: up to HA 2026.10 a device_tracker is disabled while no device has its MAC
     for mac in tracked_clients(entry):
         registry.async_get_or_create(

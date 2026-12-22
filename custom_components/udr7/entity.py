@@ -7,12 +7,12 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from homeassistant.core import callback
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo, format_mac
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .api import Client, Device, Rule, UdrData
+from .api import Client, Device, Rule, UdrData, Wlan
 from .const import CONF_TRACKED_CLIENTS, DOMAIN, LEGACY_ENTITY_IDS, MANUFACTURER
 from .coordinator import UdrConfigEntry, UdrCoordinator
 
@@ -79,6 +79,27 @@ def client_device_info(coordinator: UdrCoordinator, mac: str) -> DeviceInfo:
     return _device_info(fields)
 
 
+class NamedInUnifi(CoordinatorEntity[UdrCoordinator]):
+    """Entity whose name contains a name given in UniFi Network (WiFi network, rule, port); a new one applies right
+    away, without a reload."""
+
+    def _unifi_name(self) -> dict[str, str] | None:
+        """Current placeholders for the entity name; None without such a name or while the item is gone."""
+        raise NotImplementedError
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        placeholders = self._unifi_name()
+        if placeholders is not None and placeholders != self.translation_placeholders:
+            self._attr_translation_placeholders = placeholders
+            # Entity.name is a cached property that new placeholders do not invalidate
+            self.__dict__.pop("name", None)
+            if self.registry_entry is not None:
+                # Original name in the registry; the entity ID and a name set by the user stay
+                er.async_get(self.hass).async_update_entity(self.entity_id, original_name=self.name)
+        super()._handle_coordinator_update()
+
+
 class UdrEntity(CoordinatorEntity[UdrCoordinator]):
     """Gehört zum Dream Router selbst (Werte des ganzen Netzes)."""
 
@@ -94,10 +115,32 @@ class UdrEntity(CoordinatorEntity[UdrCoordinator]):
         self._attr_device_info = hub_device_info(coordinator)
 
 
-class DeviceEntity(CoordinatorEntity[UdrCoordinator]):
+class WlanEntity(NamedInUnifi, UdrEntity):
+    """Belongs to one WiFi network; `suffix` and `key` tell its entities apart."""
+
+    def __init__(self, coordinator: UdrCoordinator, wlan: Wlan, key: str, suffix: str = "") -> None:
+        super().__init__(coordinator, f"wlan_{wlan.id}{suffix}")
+        self._attr_translation_key = key
+        self._attr_translation_placeholders = {"name": wlan.name}
+        self._id = wlan.id
+
+    @property
+    def wlan(self) -> Wlan | None:
+        return self.coordinator.data.wlans.get(self._id)
+
+    def _unifi_name(self) -> dict[str, str] | None:
+        return {"name": self.wlan.name} if self.wlan else None
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.wlan is not None
+
+
+class DeviceEntity(NamedInUnifi):
     """Gehört zu einem UniFi-Gerät (Gateway, Access Point, Switch); fehlt es, ist die Entität nicht verfügbar."""
 
     _attr_has_entity_name = True
+    _idx: int = 0  # port number (from 1) for the entities of a port
 
     def __init__(
         self,
@@ -120,13 +163,18 @@ class DeviceEntity(CoordinatorEntity[UdrCoordinator]):
     def device(self) -> Device | None:
         return self.coordinator.data.devices.get(self._mac)
 
+    def _unifi_name(self) -> dict[str, str] | None:
+        device = self.device
+        port = device.ports.get(self._idx) if device else None
+        return {"port": port.name} if port is not None else None
+
     @property
     def available(self) -> bool:
         device = self.device
         return super().available and device is not None and device.online
 
 
-class RuleEntity(CoordinatorEntity[UdrCoordinator]):
+class RuleEntity(NamedInUnifi):
     """Eine schaltbare Einstellung (Firewall-Regel, Richtlinie, Filter …) am Dream Router."""
 
     _attr_has_entity_name = True
@@ -143,6 +191,9 @@ class RuleEntity(CoordinatorEntity[UdrCoordinator]):
     @property
     def rule(self) -> Rule | None:
         return self.coordinator.data.rules.get(self._kind, {}).get(self._id)
+
+    def _unifi_name(self) -> dict[str, str] | None:
+        return {"name": self.rule.name} if self.rule else None
 
     @property
     def available(self) -> bool:

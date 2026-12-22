@@ -13,7 +13,7 @@ import segno
 
 from .api import Wlan
 from .coordinator import UdrConfigEntry, UdrCoordinator
-from .entity import UdrEntity, track_new_items
+from .entity import WlanEntity, track_new_items
 
 PARALLEL_UPDATES = 0
 
@@ -38,23 +38,16 @@ async def async_setup_entry(
     )
 
 
-class WlanQrCode(UdrEntity, ImageEntity):
+class WlanQrCode(WlanEntity, ImageEntity):
     _attr_content_type = "image/png"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_entity_registry_enabled_default = False
 
     def __init__(self, hass: HomeAssistant, coordinator: UdrCoordinator, wlan: Wlan) -> None:
-        UdrEntity.__init__(self, coordinator, f"wlan_{wlan.id}_qr_code")
+        WlanEntity.__init__(self, coordinator, wlan, "wlan_qr_code", "_qr_code")
         ImageEntity.__init__(self, hass)
-        self._attr_translation_key = "wlan_qr_code"
-        self._attr_translation_placeholders = {"name": wlan.name}
-        self._id = wlan.id
         self._payload = ""
         self._image = b""
-
-    @property
-    def available(self) -> bool:
-        return super().available and self._id in self.coordinator.data.wlans
 
     @callback
     def _handle_coordinator_update(self) -> None:
@@ -71,7 +64,7 @@ class WlanQrCode(UdrEntity, ImageEntity):
     @callback
     def _payload_changed(self) -> bool:
         """Take over a new payload; only a changed name or password needs a new image."""
-        wlan = self.coordinator.data.wlans.get(self._id)
+        wlan = self.wlan
         if wlan is None or wlan.qr_payload == self._payload:
             return False
         self._payload = wlan.qr_payload
