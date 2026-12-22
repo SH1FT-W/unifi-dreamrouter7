@@ -35,7 +35,7 @@ It is developed and tested on a Dream Router 7 with a U7 Lite and a USW Flex 2.5
 
 Both can run side by side while you move automations over. Coming from **UniFi Network Plus**, remove it first: the network values take over its entity IDs, so dashboards, history and statistics continue.
 
-**New in 26.12:** names in French, Dutch, Spanish and Italian, setup takes the router address as copied from the browser (also with a port), and clients can be typed in by MAC address in any common form. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** a WiFi, rule or device renamed in UniFi takes its new name without a reload, names in French, Dutch, Spanish and Italian, setup takes the router address as copied from the browser (also with a port), and clients can be typed in by MAC address in any common form. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started

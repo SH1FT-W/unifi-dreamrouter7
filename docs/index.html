@@ -12,14 +12,16 @@
 <meta property="og:title" content="UniFi Dream Router 7 for Home Assistant">
 <meta property="og:description" content="Your Dream Router 7 and every UniFi device behind it in Home Assistant. Local, no cloud.">
 <meta property="og:image" content="https://sh1ft-w.github.io/unifi-dreamrouter7/images/readme-title-social.png">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-128.png">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, DE/EN, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
 /* Palette wie UniFi UNAS: kühles Weiß bei Tag, tiefes Nachtblau bei Nacht, ein Akzent in UniFi-Blau */
 :root {
-  --accent: #006FFF; --accent-ink: #0058D6; --on-accent: #ffffff;
+  --accent: #006FFF; --accent-ink: #0058D6; --on-accent: #ffffff; --fill: #006CF9;
   --orange: #006FFF; --orange-ink: #0058D6; --orange-tint: rgba(0,111,255,0.10); --orange-glow: rgba(0,111,255,0.34);
   --font: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --display: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -33,7 +35,7 @@
   --radius: 26px; --radius-lg: 36px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff;
+  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff; --fill: #006DF7;
   --orange: #2F8BFF; --orange-ink: #6AAEFF; --orange-tint: rgba(47,139,255,0.16); --orange-glow: rgba(47,139,255,0.32);
   --bg: #060B14; --bg-2: #0B1422; --card: #111C2D; --card-2: #172438;
   --ink: #EAF1FB; --ink-2: rgba(220,230,245,0.84); --ink-3: rgba(220,230,245,0.54);
@@ -42,7 +44,7 @@
   --shadow: 0 14px 34px -16px rgba(0,0,0,0.6); --shadow-lg: 0 48px 100px -36px rgba(0,0,0,0.85);
 } }
 :root[data-theme="dark"] {
-  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff;
+  --accent: #2F8BFF; --accent-ink: #6AAEFF; --on-accent: #ffffff; --fill: #006DF7;
   --orange: #2F8BFF; --orange-ink: #6AAEFF; --orange-tint: rgba(47,139,255,0.16); --orange-glow: rgba(47,139,255,0.32);
   --bg: #060B14; --bg-2: #0B1422; --card: #111C2D; --card-2: #172438;
   --ink: #EAF1FB; --ink-2: rgba(220,230,245,0.84); --ink-3: rgba(220,230,245,0.54);
@@ -65,7 +67,7 @@ code, .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* Knöpfe */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 999px;
-  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--orange); color: var(--on-accent); border: 0; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--fill); color: var(--on-accent); border: 0; cursor: pointer;
   box-shadow: 0 12px 28px -12px var(--orange-glow); transition: transform .2s ease, filter .2s ease;
 }
 .btn:hover { text-decoration: none; filter: brightness(1.06); transform: translateY(-1px); }
@@ -264,6 +266,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
   .tbl.core { display: table; font-size: 14px; } .tbl.core thead { display: table-header-group; } .tbl.core tbody { display: table-row-group; }
   .tbl.core tr { display: table-row; padding: 0; } .tbl.core th, .tbl.core td { display: table-cell; padding: 10px; border-top: 1px solid var(--line); }
   .tbl.core thead th { border-top: 0; font-size: 11px; letter-spacing: 0.02em; }
+  .tbl.core th, .tbl.core td { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
 }
 /* ---- theme v2 ---- */
 :root { --lane-a: #006FFF; --lane-b: #5CA3FF; --radius: 20px; --radius-lg: 28px; --max: 1200px; }
@@ -309,7 +312,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="logo.png" alt="">Dream Router 7</a>
+    <a class="brand" href="#top"><img src="logo-128.png" alt="" width="28" height="28">Dream Router 7</a>
     <div class="nav-links">
       <a href="#features"><span class="en">Features</span><span class="de">Funktionen</span></a>
       <a href="#compare"><span class="en">Compared</span><span class="de">Vergleich</span></a>
@@ -330,7 +333,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 <section class="hero" id="top">
   <div class="wrap cols">
     <div>
-      <img class="mark" src="logo.png" alt="" width="64" height="64">
+      <img class="mark" src="logo-128.png" alt="" width="64" height="64">
       <h1><span class="en">Your network, in your hands.</span><span class="de">Dein Netz, in deiner Hand.</span></h1>
       <p class="lead reveal d2"><span class="en">Everything the UniFi Network app shows and switches, in Home Assistant: <strong>throughput, internet quality, WiFi, firewall, policies, VPN, ports, PoE, clients</strong> and every access point and switch behind the router. Local, no cloud, nothing installed on the router.</span><span class="de">Alles, was die UniFi-Network-App zeigt und schaltet, in Home Assistant: <strong>Durchsatz, Internetqualität, WLAN, Firewall, Richtlinien, VPN, Ports, PoE, Clients</strong> und jeder Access Point und Switch hinter dem Router. Lokal, ohne Cloud, nichts auf dem Router installiert.</span></p>
       <div class="cta reveal d3">
@@ -393,7 +396,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
       <div class="tile reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2"/></svg></div><h3><span class="en">Every UniFi device its own</span><span class="de">Jedes UniFi-Gerät für sich</span></h3><p><span class="en">Access points and switches sit under the router: clients per band, channel, utilization, transmit power, LED, restart, locate, firmware.</span><span class="de">Access Points und Switches hängen unter dem Router: Clients je Band, Kanal, Auslastung, Sendeleistung, LED, Neustart, Gerät suchen, Firmware.</span></p></div>
       <div class="tile reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3><span class="en">Clients you choose</span><span class="de">Clients deiner Wahl</span></h3><p><span class="en">Pick the phones and devices that matter: presence, internet access, reconnect, download, upload and signal for each.</span><span class="de">Wähle die Handys und Geräte, die zählen: Anwesenheit, Internetzugang, Neu verbinden, Download, Upload und Signal für jedes.</span></p></div>
     </div>
-    <p class="cap reveal"><span class="en"><b>New in 26.12:</b> names in French, Dutch, Spanish and Italian, setup takes the router address as copied from the browser (also with a port), and clients can be typed in by MAC address in any common form. Every change in the <a href="https://github.com/SH1FT-W/unifi-dreamrouter7/blob/main/CHANGELOG.md">changelog</a>.</span><span class="de"><b>Neu in 26.12:</b> Namen auf Französisch, Niederländisch, Spanisch und Italienisch, die Einrichtung nimmt die Adresse so, wie sie im Browser steht (auch mit Port), und Clients lassen sich per MAC-Adresse in jeder üblichen Schreibweise eintragen. Alle Änderungen im <a href="https://github.com/SH1FT-W/unifi-dreamrouter7/blob/main/CHANGELOG.md">Changelog</a>.</span></p>
+    <p class="cap reveal"><span class="en"><b>New in 26.12:</b> a WiFi, rule or device renamed in UniFi takes its new name by itself, names in French, Dutch, Spanish and Italian, setup takes the router address as copied from the browser (also with a port), and clients can be typed in by MAC address in any common form. Every change in the <a href="https://github.com/SH1FT-W/unifi-dreamrouter7/blob/main/CHANGELOG.md">changelog</a>.</span><span class="de"><b>Neu in 26.12:</b> Ein in UniFi umbenanntes WLAN, Gerät oder eine Regel bekommt den neuen Namen von selbst, Namen auf Französisch, Niederländisch, Spanisch und Italienisch, die Einrichtung nimmt die Adresse so, wie sie im Browser steht (auch mit Port), und Clients lassen sich per MAC-Adresse in jeder üblichen Schreibweise eintragen. Alle Änderungen im <a href="https://github.com/SH1FT-W/unifi-dreamrouter7/blob/main/CHANGELOG.md">Changelog</a>.</span></p>
   </div>
 </section>
 
@@ -405,7 +408,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
     </div>
     <div class="reveal">
       <table class="tbl core">
-        <thead><tr><th></th><th><span class="en">Official UniFi</span><span class="de">Offizielles UniFi</span></th><th>Dream Router 7</th></tr></thead>
+        <thead><tr><th><span class="en">Feature</span><span class="de">Funktion</span></th><th><span class="en">Official UniFi</span><span class="de">Offizielles UniFi</span></th><th>Dream Router 7</th></tr></thead>
         <tbody>
           <tr><td><span class="en">WiFi networks on and off</span><span class="de">WLANs an und aus</span></td><td>&check;</td><td>&check;</td></tr>
           <tr><td><span class="en">Client entities</span><span class="de">Client-Entitäten</span></td><td><span class="en">all ever seen</span><span class="de">alle je gesehenen</span></td><td><span class="en">the ones you pick</span><span class="de">nur ausgewählte</span></td></tr>
@@ -524,7 +527,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
       </div>
       <div class="panel full reveal">
         <h3><span class="en">Without the Marketplace</span><span class="de">Ohne Marketplace</span></h3>
-        <p class="muted"><span class="en">Download the <a href="https://github.com/SH1FT-W/unifi-dreamrouter7">repository</a>, copy its <code>custom_components/udr7</code> folder into <code>/config/custom_components/</code>, restart Home Assistant and add the router.</span><span class="de">Lade das <a href="https://github.com/SH1FT-W/unifi-dreamrouter7">Repository</a> herunter, kopiere den Ordner <code>custom_components/udr7</code> nach <code>/config/custom_components/</code>, starte Home Assistant neu und füge den Router hinzu.</span></p>
+        <p class="muted"><span class="en">Download the <a href="https://github.com/SH1FT-W/unifi-dreamrouter7/releases/latest">latest release</a>, copy its <code>custom_components/udr7</code> folder into <code>/config/custom_components/</code>, restart Home Assistant and add the router.</span><span class="de">Lade das <a href="https://github.com/SH1FT-W/unifi-dreamrouter7/releases/latest">neueste Release</a> herunter, kopiere den Ordner <code>custom_components/udr7</code> nach <code>/config/custom_components/</code>, starte Home Assistant neu und füge den Router hinzu.</span></p>
       </div>
     </div>
   </div>
@@ -559,7 +562,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="logo.png" alt="">UniFi Dream Router 7</span>
+    <span class="brand"><img src="logo-128.png" alt="" width="28" height="28">UniFi Dream Router 7</span>
     <nav>
       <a href="https://github.com/SH1FT-W/unifi-dreamrouter7#readme">README</a>
       <a href="https://github.com/SH1FT-W/unifi-dreamrouter7/blob/main/CHANGELOG.md">Changelog</a>
@@ -593,7 +596,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
     function show(v) { if (v && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/unifi-dreamrouter7/main/custom_components/udr7/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/unifi-dreamrouter7/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })
