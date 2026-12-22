@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.6 – 22.12.2026
+
 - Changed: The automatic speed test runs once a day for a newly added router instead of every hour, because each test uses real data. Routers that are already set up keep their interval.
 - Changed: A WiFi network, rule, policy, filter, VPN, port or device renamed in UniFi Network takes its new name in Home Assistant without a reload. Entity IDs stay, a name you set yourself is kept.
 - Changed: Configure refuses a typed client that is no MAC address, for example the name of a phone. Before, it was saved and got a device that never came home.
