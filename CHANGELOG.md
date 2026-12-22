@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.7 – 22.12.2026
+
 - Fixed: Removing the router left three files behind (`.storage/udr7.*`: the seen MAC addresses, the saved port settings and the list of product pictures), and a notice about a changed certificate stayed under Repairs. All of it now goes with the router.
 
 ## 26.12.6 – 22.12.2026
