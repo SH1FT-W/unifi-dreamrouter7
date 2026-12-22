@@ -151,3 +151,40 @@ async def test_failed_poll_does_not_repeat_new_device_event(
     _timeout(aioclient_mock)
     await _poll(hass, entry)
     assert coordinator.data.new_clients == []
+
+
+async def test_single_failed_part_keeps_its_values(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """A slow or failed answer to one of the side requests keeps that part's last values like a failed poll does."""
+    mock_router(aioclient_mock)
+    entry = await _setup(hass)
+    watched = {
+        "switch.dream_router_7_firewall_allow_example": "on",
+        "switch.dream_router_7_route_example_route": "on",
+        "switch.dream_router_7_upnp": "off",
+        "sensor.example_phone_ip_address": hass.states.get("sensor.example_phone_ip_address").state,
+        "sensor.dream_router_7_critical_events_24_h": hass.states.get(
+            "sensor.dream_router_7_critical_events_24_h"
+        ).state,
+    }
+
+    def states() -> dict[str, str]:
+        return {entity_id: hass.states.get(entity_id).state for entity_id in watched}
+
+    assert states() == watched
+    broken: dict[str, Any] = dict.fromkeys(
+        ("firewall_policies", "traffic_routes", "gateway_settings", "critical_events", "clients"), 503
+    )
+    mock_router(aioclient_mock, **broken)
+    for _ in range(2):
+        entry.runtime_data._full_refresh = True
+        await _poll(hass, entry)
+        assert states() == watched
+    # Not forever: the third time in a row it is really gone
+    entry.runtime_data._full_refresh = True
+    await _poll(hass, entry)
+    assert hass.states.get("switch.dream_router_7_firewall_allow_example").state == "unavailable"
+    assert hass.states.get("sensor.dream_router_7_critical_events_24_h").state == "unknown"
+    mock_router(aioclient_mock)
+    entry.runtime_data._full_refresh = True
+    await _poll(hass, entry)
+    assert states() == watched

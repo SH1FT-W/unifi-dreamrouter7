@@ -19,9 +19,11 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import (
+    RULE_KINDS,
     Client,
     Device,
     Outage,
+    Rule,
     UdrAuthError,
     UdrCertificateError,
     UdrClient,
@@ -129,6 +131,8 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
         # Failed polls in a row (kept data meanwhile) and when the router answered again after failed polls
         self._failed_polls = 0
         self._answering_since: datetime | None = None
+        # Side requests (and kinds of rules) that failed, with the number of failures in a row
+        self._failed_parts: dict[str, int] = {}
         # First not-"ok" internet status seen while the Network app may still be settling after a restart
         self._outage_pending: datetime | None = None
         # Produktbilder je sysid (catalog.py), im Hintergrund nach dem Start geladen
@@ -261,23 +265,29 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
             data = UdrData(health=await self.client.health())
             if self._due(DEVICES_EVERY):
                 data.devices = await self.client.devices()
-                data.clients = await self._partial(self.client.clients, "stat/sta", {})
+                data.clients = await self._partial(self.client.clients, "stat/sta", {}, old.clients if old else None)
             else:
                 data.devices, data.clients = old.devices, old.clients
             if self._due(CONFIG_EVERY):
                 data.wlans = await self.client.wlans()
-                data.rules = await self.client.rules()
+                data.rules = self._keep_rules(await self.client.rules(), old)
                 known = await self._partial(self.client.known_clients, "rest/user", None)
                 self._known_clients_fresh = known is not None
-                data.known_clients = known or {}
-                data.gateway_settings = await self._partial(self.client.gateway_settings, "rest/setting", {})
-                data.critical_events = await self._partial(self.client.critical_events, "system-log", None)
+                data.known_clients = self._keep("rest/user", known, {}, old.known_clients if old else None)
+                data.gateway_settings = await self._partial(
+                    self.client.gateway_settings, "rest/setting", {}, old.gateway_settings if old else None
+                )
+                data.critical_events = await self._partial(
+                    self.client.critical_events, "system-log", None, old.critical_events if old else None
+                )
             else:
                 data.wlans, data.rules, data.known_clients = old.wlans, old.rules, old.known_clients
                 self._known_clients_fresh = False
                 data.gateway_settings, data.critical_events = old.gateway_settings, old.critical_events
             if self._due(SLOW_EVERY):
-                data.sysinfo = await self._partial(self.client.sysinfo, "stat/sysinfo", {})
+                data.sysinfo = await self._partial(
+                    self.client.sysinfo, "stat/sysinfo", {}, old.sysinfo if old else None
+                )
                 os_status = await self._partial(self.client.os_status, "/api/system", None)
                 if os_status is not None:
                     data.os_firmware, data.network_app, data.os_settings = os_status
@@ -323,17 +333,35 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
         self._round += 1
         return data
 
-    async def _partial[T](self, fetch: Callable[[], Awaitable[T]], name: str, fallback: T) -> T:
-        """Nebenabfrage; scheitert sie, bleibt `fallback` stehen, statt dass alle Werte „nicht verfügbar“ werden.
+    async def _partial[T](
+        self, fetch: Callable[[], Awaitable[T]], name: str, fallback: T, previous: T | None = None
+    ) -> T:
+        """Side request: if it fails, the rest of the round goes on, with the last values of this part for a while.
 
-        Ein abgelehnter Login und ein fremdes Zertifikat brechen weiter ab."""
+        A rejected login and a foreign certificate still stop the round."""
+        value: T | None = None
         try:
-            return await fetch()
+            value = await fetch()
         except (UdrAuthError, UdrCertificateError):
             raise
         except UdrError as err:
             _LOGGER.debug("%s failed: %s", name, err)
-            return fallback
+        return self._keep(name, value, fallback, previous)
+
+    def _keep[T](self, name: str, value: T | None, fallback: T, previous: T | None) -> T:
+        """`value`, or if its request failed (None) the last one, FAILED_POLLS_TOLERATED times in a row.
+
+        Like a failed stat/health: one slow answer must not turn entities unavailable and trigger automations."""
+        if value is not None:
+            self._failed_parts.pop(name, None)
+            return value
+        self._failed_parts[name] = self._failed_parts.get(name, 0) + 1
+        return previous if previous is not None and self._failed_parts[name] <= FAILED_POLLS_TOLERATED else fallback
+
+    def _keep_rules(self, rules: dict[str, dict[str, Rule]], old: UdrData | None) -> dict[str, dict[str, Rule]]:
+        return {
+            kind: self._keep(kind, rules.get(kind), {}, old.rules.get(kind) if old else None) for kind in RULE_KINDS
+        }
 
     def _raise_cert_issue(self, err: UdrCertificateError) -> None:
         """Reparatur-Hinweis mit altem und neuem Fingerabdruck; bestätigt der Nutzer, gilt das neue Zertifikat."""

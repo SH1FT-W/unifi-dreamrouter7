@@ -800,7 +800,8 @@ class UdrClient:
         return {w.id: w for w in wlans if w.id}
 
     async def rules(self) -> dict[str, dict[str, Rule]]:
-        """Alle schaltbaren Regeln; was diese Network-Version nicht kennt, bleibt leer statt abzubrechen."""
+        """All switchable rules by kind. A kind whose request failed is missing (this Network version may not know it,
+        or it was only slow), the others are still there."""
         names = ("firewall_policy", "traffic_rule", "traffic_route", "port_forward", "content_filter", "client_policy")
         results = await asyncio.gather(
             self._v2("GET", "firewall-policies"),
@@ -822,7 +823,12 @@ class UdrClient:
             r if not isinstance(r, BaseException) else [] for r in results
         )
         networks = as_list(networks)
-        return {
+        failed = {
+            n for n, r in zip((*names, "vpn_server", "qos_rule"), results, strict=True) if isinstance(r, Exception)
+        }
+        if "vpn_server" in failed:
+            failed.add("vpn_client")
+        rules = {
             # Vordefinierte Regeln (Standard-Zonenregeln) lassen sich nicht schalten
             "firewall_policy": _rules("firewall_policy", [p for p in as_list(firewall) if not p.get("predefined")]),
             "traffic_rule": _rules("traffic_rule", traffic_rules, "description"),
@@ -838,6 +844,7 @@ class UdrClient:
             "vpn_client": _rules("vpn_client", [n for n in networks if n.get("purpose") == "vpn-client"], default=True),
             "qos_rule": _rules("qos_rule", qos),
         }
+        return {kind: items for kind, items in rules.items() if kind not in failed}
 
     async def gateway_settings(self) -> dict[str, Any]:
         settings = await self._api("GET", "get/setting/usg")
