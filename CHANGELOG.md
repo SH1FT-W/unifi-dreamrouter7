@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.5 – 22.12.2026
+
 - Fixed: After a rejected login the integration no longer tries the same password again with every action, automation and parallel request (up to eight times within one update). It waits for the new password, or 15 minutes, so the router does not lock the account.
 - Fixed: When the router answers "too many logins" (HTTP 429), the integration waits a minute before it tries again, longer each time, instead of every 15 seconds. The same goes for a session that is not accepted while the Network app starts.
 - Added: Setup, re-authenticating and Reconfigure say when the account asks for a second factor and when the router is refusing logins for a while. Both used to read "The router does not answer".
