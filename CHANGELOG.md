@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: Removing the router left three files behind (`.storage/udr7.*`: the seen MAC addresses, the saved port settings and the list of product pictures), and a notice about a changed certificate stayed under Repairs. All of it now goes with the router.
+
 ## 26.12.6 – 22.12.2026
 
 - Changed: The automatic speed test runs once a day for a newly added router instead of every hour, because each test uses real data. Routers that are already set up keep their interval.

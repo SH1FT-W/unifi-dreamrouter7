@@ -9,14 +9,16 @@ import aiohttp
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers import config_validation as cv, device_registry as dr, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.ssl import get_default_no_verify_context
 
 from .api import UdrClient, UdrError
-from .const import CONF_FINGERPRINT, CONF_SITE, DEFAULT_SITE, DOMAIN
-from .coordinator import UdrConfigEntry, UdrCoordinator
+from .catalog import async_remove_catalog
+from .const import CONF_FINGERPRINT, CONF_SITE, DEFAULT_SITE, DOMAIN, STORAGE_VERSION
+from .coordinator import UdrConfigEntry, UdrCoordinator, cert_issue_id
 from .entity import client_device_info, hub_device_info, hub_identifier, registry_kwargs, tracked_clients
 from .services import async_setup_services
 
@@ -139,6 +141,17 @@ async def _async_options_updated(hass: HomeAssistant, entry: UdrConfigEntry) -> 
 
 async def async_unload_entry(hass: HomeAssistant, entry: UdrConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: UdrConfigEntry) -> None:
+    """Removed router: delete its files (seen MAC addresses, outages, port settings) and its repair notice."""
+    ir.async_delete_issue(hass, DOMAIN, cert_issue_id(entry))
+    for name in ("ports", "history"):
+        await Store[dict[str, Any]](hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}.{name}").async_remove()
+    if not any(
+        other.entry_id != entry.entry_id for other in hass.config_entries.async_entries(DOMAIN, include_ignore=False)
+    ):
+        await async_remove_catalog(hass)
 
 
 async def async_remove_config_entry_device(hass: HomeAssistant, entry: UdrConfigEntry, device: dr.DeviceEntry) -> bool:

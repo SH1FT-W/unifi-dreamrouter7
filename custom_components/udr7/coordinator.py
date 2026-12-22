@@ -116,6 +116,7 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
         # Gerät des Dream Routers (in async_setup_entry angelegt); Access Points und Switches hängen darunter
         self.device_id: str | None = None
         self._result_timer: CALLBACK_TYPE | None = None
+        self._closed = False  # unloaded: the last history is written, nothing may be scheduled any more
         # Port-Einstellungen vor dem Sperren („<mac>_<port>“ → Eintrag aus port_overrides oder None), dauerhaft,
         # damit ein Port auch nach einem Neustart von HA wieder genau so freigegeben wird
         self._port_store: Store[dict[str, dict[str, Any] | None]] = Store(
@@ -169,8 +170,19 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
             ],
         }
 
+    @property
+    def _removed(self) -> bool:
+        """Entry deleted: a poll or command still running must not bring its files or repair notices back."""
+        return self.hass.config_entries.async_get_entry(self.config_entry.entry_id) is None
+
+    async def _async_save_ports(self) -> None:
+        if not self._removed:
+            await self._port_store.async_save(self._saved_ports)
+
     @callback
     def _save_history(self) -> None:
+        if self._closed:
+            return
         self._history_store.async_delay_save(self._history, 10)
 
     @callback
@@ -230,7 +242,7 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
                 extra=lambda d: _port_enabled(d, port, True),
             )
             self._saved_ports.pop(key, None)
-            await self._port_store.async_save(self._saved_ports)
+            await self._async_save_ports()
             return
 
         async def disable() -> dict[str, Any]:
@@ -241,7 +253,7 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
             return changes
 
         await self.async_change_device(device, disable, extra=lambda d: _port_enabled(d, port, False))
-        await self._port_store.async_save(self._saved_ports)
+        await self._async_save_ports()
 
     def _due(self, every: int) -> bool:
         return self.data is None or self._full or self._round % every == 0
@@ -366,6 +378,8 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
     def _raise_cert_issue(self, err: UdrCertificateError) -> None:
         """Reparatur-Hinweis mit altem und neuem Fingerabdruck; bestätigt der Nutzer, gilt das neue Zertifikat."""
         entry = self.config_entry
+        if self._removed:
+            return
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -468,6 +482,7 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
             self._result_timer = None
 
     async def async_shutdown(self) -> None:
+        self._closed = True
         self._cancel_result_timer()
         await super().async_shutdown()
         if self._known_macs is not None or self._outages:

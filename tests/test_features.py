@@ -25,7 +25,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker, AiohttpClientMockResponse
 from yarl import URL
 
-from custom_components.udr7.api import UdrClient, UdrError, format_fingerprint
+from custom_components.udr7.api import UdrCertificateError, UdrClient, UdrError, format_fingerprint
 from custom_components.udr7.const import DOMAIN, FAILED_POLLS_TOLERATED
 from custom_components.udr7.diagnostics import async_get_config_entry_diagnostics
 
@@ -118,6 +118,19 @@ async def test_certificate_ok_again_removes_repair(hass: HomeAssistant, aioclien
     mock_router(aioclient_mock)
     await _tick(hass, entry)
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"cert_changed_{entry.entry_id}") is None
+
+
+async def test_certificate_repair_removed_with_the_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(f"{API}/stat/health", exc=_mismatch())
+    mock_router(aioclient_mock, clear=False)
+    entry = await _setup(hass, {**ENTRY_DATA, "fingerprint": FINGERPRINT})
+    issue = (DOMAIN, f"cert_changed_{entry.entry_id}")
+    assert issue in ir.async_get(hass).issues
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert issue not in ir.async_get(hass).issues
 
 
 @pytest.mark.parametrize(("remove_entry", "unreachable"), [(True, False), (False, True)])
@@ -604,6 +617,34 @@ async def test_device_pictures(hass: HomeAssistant, aioclient_mock: AiohttpClien
     assert len([c for c in aioclient_mock.mock_calls if str(c[1]) == CATALOG_URL]) == calls_before
 
 
+async def test_files_removed_with_the_entry(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    hass_storage: dict[str, Any],
+) -> None:
+    """Seen MACs and saved ports go with their router, the shared picture list with the last one."""
+    from custom_components.udr7.catalog import CATALOG_URL
+
+    aioclient_mock.get(CATALOG_URL, json=CATALOG)
+    mock_router(aioclient_mock, clear=False)
+    entry = await _setup(hass)
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.usw_flex_2_5g_port_2"}, blocking=True)
+    await hass.config_entries.async_unload(entry.entry_id)
+    own = {f"{DOMAIN}.{entry.entry_id}.ports", f"{DOMAIN}.{entry.entry_id}.history"}
+    assert own | {f"{DOMAIN}.catalog"} <= hass_storage.keys()
+    other = MockConfigEntry(domain=DOMAIN, title="Other", unique_id="aa:bb:cc:00:00:99", data=ENTRY_DATA)
+    other.add_to_hass(hass)
+    await hass.config_entries.async_remove(entry.entry_id)
+    freezer.tick(60)
+    async_fire_time_changed(hass)  # no delayed save brings a file back
+    await hass.async_block_till_done()
+    assert not own & hass_storage.keys()
+    assert f"{DOMAIN}.catalog" in hass_storage
+    await hass.config_entries.async_remove(other.entry_id)
+    assert not [key for key in hass_storage if key.startswith(f"{DOMAIN}.")]
+
+
 async def test_device_pictures_offline(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     from custom_components.udr7.catalog import CATALOG_URL
 
@@ -714,3 +755,43 @@ async def test_new_port_and_device_name_and_firmware_without_reload(
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, SW), setup.entry_id)
     assert device is not None and (device.name, device.sw_version) == ("Office switch", "9.9.9")
     assert hass.states.get(entity_id).attributes["friendly_name"] == "Office switch Printer"
+
+
+@pytest.mark.parametrize("result", ["port", "outage", "certificate"])
+async def test_remove_while_a_poll_runs(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    hass_storage: dict[str, Any],
+    result: str,
+) -> None:
+    """The poll after a command ends after the removal: it brings neither a file nor a repair back."""
+    mock_router(aioclient_mock)
+    entry = await _setup(hass, {**ENTRY_DATA, "fingerprint": FINGERPRINT})
+    coordinator = entry.runtime_data
+    real = coordinator.client.health
+    started, answer = asyncio.Event(), asyncio.Event()
+
+    async def slow() -> Any:
+        started.set()
+        await answer.wait()
+        if result == "certificate":
+            raise UdrCertificateError(NEW_FINGERPRINT)
+        health = copy.deepcopy(await real())
+        if result == "outage":
+            health["www"]["status"] = "error"
+        return health
+
+    with patch.object(coordinator.client, "health", slow):
+        command = hass.async_create_task(
+            hass.services.async_call("switch", "turn_off", {"entity_id": "switch.usw_flex_2_5g_port_2"}, blocking=True)
+        )
+        await started.wait()
+        await hass.config_entries.async_remove(entry.entry_id)
+        answer.set()
+        await asyncio.gather(command, return_exceptions=True)
+    freezer.tick(60)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not [key for key in hass_storage if key.startswith(f"{DOMAIN}.")]
+    assert not [key for key in ir.async_get(hass).issues if key[0] == DOMAIN]
