@@ -114,7 +114,8 @@
       "no_permission": "Login works, but the account has no access to UniFi Network.",
       "cert_changed": "The router shows a different certificate than at setup. Check the repair notice under Settings → Repairs.",
       "no_gateway": "UniFi Network on this console has no gateway.",
-      "unknown": "Unexpected error."
+      "unknown": "Unexpected error.",
+      "invalid_mac": "One of the clients is not a MAC address. Pick it from the list or type it like aa:bb:cc:dd:ee:ff."
     }
   },
   "entity": {

@@ -114,7 +114,8 @@
       "no_permission": "La connexion fonctionne, mais le compte n'a pas accès à UniFi Network.",
       "cert_changed": "Le routeur présente un autre certificat que lors de la configuration. Consultez l'avis de réparation sous Paramètres → Réparations.",
       "no_gateway": "UniFi Network n'a pas de passerelle sur cette console.",
-      "unknown": "Erreur inattendue."
+      "unknown": "Erreur inattendue.",
+      "invalid_mac": "L'un des clients n'est pas une adresse MAC. Choisissez-le dans la liste ou saisissez-la sous la forme aa:bb:cc:dd:ee:ff."
     }
   },
   "entity": {

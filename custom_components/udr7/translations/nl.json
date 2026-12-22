@@ -114,7 +114,8 @@
       "no_permission": "Aanmelden lukt, maar het account heeft geen toegang tot UniFi Network.",
       "cert_changed": "De router toont een ander certificaat dan bij het instellen. Bekijk de reparatiemelding onder Instellingen → Reparaties.",
       "no_gateway": "UniFi Network heeft op deze console geen gateway.",
-      "unknown": "Onverwachte fout."
+      "unknown": "Onverwachte fout.",
+      "invalid_mac": "Een van de clients is geen MAC-adres. Kies uit de lijst of typ het als aa:bb:cc:dd:ee:ff."
     }
   },
   "entity": {

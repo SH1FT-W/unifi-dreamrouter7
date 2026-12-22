@@ -114,7 +114,8 @@
       "no_permission": "L'accesso funziona, ma l'account non ha accesso a UniFi Network.",
       "cert_changed": "Il router mostra un certificato diverso da quello della configurazione. Controlla l'avviso di riparazione in Impostazioni → Riparazioni.",
       "no_gateway": "UniFi Network non ha un gateway su questa console.",
-      "unknown": "Errore imprevisto."
+      "unknown": "Errore imprevisto.",
+      "invalid_mac": "Uno dei client non è un indirizzo MAC. Sceglilo dall'elenco o scrivilo come aa:bb:cc:dd:ee:ff."
     }
   },
   "entity": {

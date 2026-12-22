@@ -7,6 +7,7 @@ dieses (trust on first use); später gilt nur noch dieses Zertifikat.
 from __future__ import annotations
 
 from collections.abc import Mapping
+import re
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, ConfigFlowResult, OptionsFlow
@@ -43,14 +44,14 @@ from .const import (
     DEFAULT_SPEEDTEST_MINUTES,
     DEFAULT_TOLERANCE,
     DOMAIN,
-)
     NEW_ENTRY_SPEEDTEST_MINUTES,
-from .entity import normalize_mac
+)
+from .entity import normalize_mac, tracked_clients
 
-_PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
 # Options every newly set up router starts with
 NEW_ENTRY_OPTIONS = {CONF_SPEEDTEST_MINUTES: NEW_ENTRY_SPEEDTEST_MINUTES}
 _MAC = re.compile(r"([0-9a-f]{2}:){5}[0-9a-f]{2}")
+_PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
 
 
 def _host(value: str) -> str:
@@ -263,16 +264,20 @@ class UdrOptionsFlow(OptionsFlow):
         entry = self.config_entry
         errors: dict[str, str] = {}
         if user_input is not None:
+            # Typed clients (custom values) are stored the way UniFi reports MAC addresses
+            user_input[CONF_TRACKED_CLIENTS] = list(
+                dict.fromkeys(normalize_mac(mac) for mac in user_input.get(CONF_TRACKED_CLIENTS, []))
+            )
+            stored = set(tracked_clients(entry))
+            if any(mac not in stored and not _MAC.fullmatch(mac) for mac in user_input[CONF_TRACKED_CLIENTS]):
+                errors[CONF_TRACKED_CLIENTS] = "invalid_mac"
+        if user_input is not None and not errors:
             verify = bool(user_input.get(CONF_VERIFY_SSL, False))
             error = None
             if verify != verify_ssl_option(entry):
                 # Prüfen an einer Kopie: ein gemerkter Fingerabdruck bleibt im Eintrag
                 error, _mac, _name = await validate(self.hass, dict(entry.data), verify_ssl=verify)
             if error is None:
-                # Typed clients (custom values) are stored the way UniFi reports MAC addresses
-                user_input[CONF_TRACKED_CLIENTS] = list(
-                    dict.fromkeys(normalize_mac(mac) for mac in user_input.get(CONF_TRACKED_CLIENTS, []))
-                )
                 return self.async_create_entry(data=user_input)
             errors["base"] = error
         options = user_input or entry.options

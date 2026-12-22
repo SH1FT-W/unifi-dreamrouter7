@@ -114,7 +114,8 @@
       "no_permission": "El inicio de sesión funciona, pero la cuenta no tiene acceso a UniFi Network.",
       "cert_changed": "El router muestra un certificado distinto al de la configuración. Revisa el aviso de reparación en Ajustes → Reparaciones.",
       "no_gateway": "UniFi Network no tiene puerta de enlace en esta consola.",
-      "unknown": "Error inesperado."
+      "unknown": "Error inesperado.",
+      "invalid_mac": "Uno de los clientes no es una dirección MAC. Elíjalo de la lista o escríbala como aa:bb:cc:dd:ee:ff."
     }
   },
   "entity": {

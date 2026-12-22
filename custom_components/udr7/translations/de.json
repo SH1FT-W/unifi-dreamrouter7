@@ -114,7 +114,8 @@
       "no_permission": "Die Anmeldung klappt, aber das Konto hat keinen Zugriff auf UniFi Network.",
       "cert_changed": "Der Router zeigt ein anderes Zertifikat als bei der Einrichtung. Sieh dir den Hinweis unter Einstellungen → Reparaturen an.",
       "no_gateway": "UniFi Network auf dieser Konsole hat kein Gateway.",
-      "unknown": "Unerwarteter Fehler."
+      "unknown": "Unerwarteter Fehler.",
+      "invalid_mac": "Einer der Clients ist keine MAC-Adresse. Aus der Liste wählen oder wie aa:bb:cc:dd:ee:ff eintippen."
     }
   },
   "entity": {
