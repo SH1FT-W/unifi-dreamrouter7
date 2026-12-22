@@ -4,6 +4,7 @@ automatischer Speedtest."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 from datetime import datetime, timedelta
 import logging
 from typing import Any
@@ -18,7 +19,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
-from .api import RULE_KINDS, Device, Port, Wlan, num
+from .api import RULE_KINDS, Device, Port, UdrData, Wlan, num
 from .const import CONF_SPEEDTEST_MINUTES, DEFAULT_SPEEDTEST_MINUTES, DOMAIN, SPEEDTEST_CHECK
 from .coordinator import UdrConfigEntry, UdrCoordinator
 from .entity import (
@@ -113,7 +114,14 @@ class WlanSwitch(UdrEntity, SwitchEntity):
         wlan = self.wlan
         if wlan is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="item_missing")
-        await self.coordinator.async_command(lambda: self.coordinator.client.set_wlan(wlan, enabled=on))
+
+        def applied(data: UdrData) -> None:
+            if (current := data.wlans.get(wlan.id)) is not None:
+                data.wlans[wlan.id] = replace(current, enabled=on)
+
+        await self.coordinator.async_command(
+            lambda: self.coordinator.client.set_wlan(wlan, enabled=on), applied=applied
+        )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self._set(True)
@@ -146,7 +154,13 @@ class RuleSwitch(RuleEntity, SwitchEntity):
         rule = self.rule
         if rule is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="item_missing")
-        await self.coordinator.async_command(lambda: self.coordinator.client.set_enabled(rule, on))
+
+        def applied(data: UdrData) -> None:
+            rules = data.rules.get(rule.kind, {})
+            if (current := rules.get(rule.id)) is not None:
+                rules[rule.id] = replace(current, enabled=on, raw={**current.raw, "enabled": on})
+
+        await self.coordinator.async_command(lambda: self.coordinator.client.set_enabled(rule, on), applied=applied)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self._set(True)
@@ -168,8 +182,12 @@ class UpnpSwitch(UdrEntity, SwitchEntity):
 
     async def _set(self, on: bool) -> None:
         settings = self.coordinator.data.gateway_settings
+
+        def applied(data: UdrData) -> None:
+            data.gateway_settings = {**data.gateway_settings, "upnp_enabled": on}
+
         await self.coordinator.async_command(
-            lambda: self.coordinator.client.set_gateway_setting(settings, upnp_enabled=on)
+            lambda: self.coordinator.client.set_gateway_setting(settings, upnp_enabled=on), applied=applied
         )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
@@ -192,11 +210,22 @@ class LocateSwitch(DeviceEntity, SwitchEntity):
         device = self.device
         return device.locating if device else None
 
+    async def _set(self, on: bool) -> None:
+        device = self.device
+        if device is None:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="item_missing")
+
+        async def locate() -> dict[str, Any]:
+            await self.coordinator.client.locate(self._mac, on)
+            return {"locating": on}
+
+        await self.coordinator.async_change_device(device, locate)
+
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.coordinator.async_command(lambda: self.coordinator.client.locate(self._mac, True))
+        await self._set(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.coordinator.async_command(lambda: self.coordinator.client.locate(self._mac, False))
+        await self._set(False)
 
 
 class PortSwitch(DeviceEntity, SwitchEntity):
@@ -258,7 +287,9 @@ class PoeSwitch(DeviceEntity, SwitchEntity):
         device = self.device
         if device is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="item_missing")
-        await self.coordinator.async_command(lambda: self.coordinator.client.set_port(device, self._idx, poe_mode=mode))
+        await self.coordinator.async_change_device(
+            device, lambda: self.coordinator.client.set_port(device, self._idx, poe_mode=mode)
+        )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self._set("auto")
@@ -283,10 +314,10 @@ class ClientBlockSwitch(ClientEntity, SwitchEntity):
         return not client.blocked if client else None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.coordinator.async_command(lambda: self.coordinator.client.block_client(self._mac, False))
+        await self.coordinator.async_block_client(self._mac, False)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.coordinator.async_command(lambda: self.coordinator.client.block_client(self._mac, True))
+        await self.coordinator.async_block_client(self._mac, True)
 
 
 class AutoSpeedtestSwitch(UdrEntity, SwitchEntity, RestoreEntity):

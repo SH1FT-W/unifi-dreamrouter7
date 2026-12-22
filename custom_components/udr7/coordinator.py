@@ -28,7 +28,9 @@ from .api import (
     UdrData,
     UdrError,
     UdrPermissionError,
+    as_list,
     format_fingerprint,
+    with_changes,
 )
 from .catalog import async_load_pictures
 from .const import (
@@ -53,6 +55,12 @@ type UdrConfigEntry = ConfigEntry[UdrCoordinator]
 
 def cert_issue_id(entry: ConfigEntry) -> str:
     return f"cert_changed_{entry.entry_id}"
+
+
+def _port_enabled(device: Device, port: int, enabled: bool) -> dict[str, Any]:
+    """port_table (where stat/device reports whether a port is on) with this port on or off."""
+    table = as_list(device.raw.get("port_table"))
+    return {"port_table": [{**p, "enable": enabled} if p.get("port_idx") == port else p for p in table]}
 
 
 def _speedtest_finished(old: UdrData, new: UdrData) -> bool:
@@ -98,8 +106,11 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
         self.client = client
         self._round = 0
         self._cert_issue = False
-        # Nach einem Befehl alle Teile in der nächsten Runde holen
+        # Fetch every part in the next round (after a command); _full is the running round
         self._full_refresh = False
+        self._full = False
+        # Changes accepted by the router while a poll was running, whose answers may be older than the change
+        self._applied: list[Callable[[UdrData], None]] = []
         # Gerät des Dream Routers (in async_setup_entry angelegt); Access Points und Switches hängen darunter
         self.device_id: str | None = None
         self._result_timer: CALLBACK_TYPE | None = None
@@ -209,24 +220,42 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
         if enabled and key not in self._saved_ports and current is not None and current.enabled:
             return  # schon frei; ohne gemerkten Stand nichts überschreiben
         if enabled:
-            await self.async_command(lambda: self.client.enable_port(device, port, self._saved_ports.get(key)))
+            await self.async_change_device(
+                device,
+                lambda: self.client.enable_port(device, port, self._saved_ports.get(key)),
+                extra=lambda d: _port_enabled(d, port, True),
+            )
             self._saved_ports.pop(key, None)
             await self._port_store.async_save(self._saved_ports)
             return
 
-        async def disable() -> None:
-            previous = await self.client.disable_port(device, port)
+        async def disable() -> dict[str, Any]:
+            changes, previous = await self.client.disable_port(device, port)
             # Schon gesperrt (z. B. zweimal ausgeschaltet): den älteren, freigegebenen Stand behalten
             if key not in self._saved_ports or not (previous or {}).get("port_security_enabled"):
                 self._saved_ports[key] = previous
+            return changes
 
-        await self.async_command(disable)
+        await self.async_change_device(device, disable, extra=lambda d: _port_enabled(d, port, False))
         await self._port_store.async_save(self._saved_ports)
 
     def _due(self, every: int) -> bool:
-        return self.data is None or self._full_refresh or self._round % every == 0
+        return self.data is None or self._full or self._round % every == 0
 
     async def _async_update_data(self) -> UdrData:
+        # Taken at the start: a command sent while this poll runs asks for another full round
+        self._full, self._full_refresh = self._full_refresh, False
+        self._applied.clear()
+        try:
+            data = await self._async_poll()
+        except Exception:
+            self._full_refresh = self._full_refresh or self._full
+            raise
+        for applied in self._applied:
+            applied(data)
+        return data
+
+    async def _async_poll(self) -> UdrData:
         old = self.data
         try:
             data = UdrData(health=await self.client.health())
@@ -282,6 +311,7 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
                 # One slow or failed answer is no lost router: keep the last values (without the new devices of
                 # that round, the event entity would report them again)
                 _LOGGER.debug("Poll %s failed, keeping the last data: %s", self._failed_polls, err)
+                self._full_refresh = self._full_refresh or self._full
                 return dataclasses.replace(old, new_clients=[])
             raise UpdateFailed(
                 translation_domain=DOMAIN, translation_key="unreachable", translation_placeholders={"error": str(err)}
@@ -290,7 +320,6 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
             # Auch nach dem Neuladen (z. B. nachdem die Reparatur das neue Zertifikat übernommen hat)
             ir.async_delete_issue(self.hass, DOMAIN, cert_issue_id(self.config_entry))
             self._cert_issue = False
-        self._full_refresh = False
         self._round += 1
         return data
 
@@ -352,10 +381,41 @@ class UdrCoordinator(DataUpdateCoordinator[UdrData]):
                 translation_placeholders={"error": str(err)},
             ) from err
         if applied is not None and self.data is not None:
+            self._applied.append(applied)
             applied(self.data)
             self.async_update_listeners()
         self._full_refresh = True
         await self.async_request_refresh()
+
+    async def async_change_device(
+        self,
+        device: Device,
+        change: Callable[[], Awaitable[dict[str, Any]]],
+        *,
+        extra: Callable[[Device], dict[str, Any]] | None = None,
+    ) -> None:
+        """Change settings of a UniFi device; `change` returns the fields it sent, `extra` further ones that follow.
+
+        They go into the stored device record too: ports and bands are written as whole lists, so the next command
+        within the refresh cooldown must start from this one, or it would undo it on the router."""
+        changes: dict[str, Any] = {}
+
+        async def command() -> None:
+            changes.update(await change())
+
+        def applied(data: UdrData) -> None:
+            if (current := data.devices.get(device.mac)) is not None:
+                data.devices[device.mac] = with_changes(current, changes | (extra(current) if extra else {}))
+
+        await self.async_command(command, applied=applied)
+
+    async def async_block_client(self, mac: str, blocked: bool) -> None:
+        def applied(data: UdrData) -> None:
+            for clients in (data.clients, data.known_clients):
+                if (client := clients.get(mac)) is not None:
+                    clients[mac] = dataclasses.replace(client, blocked=blocked)
+
+        await self.async_command(lambda: self.client.block_client(mac, blocked), applied=applied)
 
     async def async_start_speedtest(self) -> None:
         """Speedtest am Gateway starten; nach SPEEDTEST_SECONDS das Ergebnis holen."""

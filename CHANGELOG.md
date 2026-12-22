@@ -5,6 +5,9 @@
 - Fixed: After a rejected login the integration no longer tries the same password again with every action, automation and parallel request (up to eight times within one update). It waits for the new password, or 15 minutes, so the router does not lock the account.
 - Fixed: When the router answers "too many logins" (HTTP 429), the integration waits a minute before it tries again, longer each time, instead of every 15 seconds. The same goes for a session that is not accepted while the Network app starts.
 - Added: Setup, re-authenticating and Reconfigure say when the account asks for a second factor and when the router is refusing logins for a while. Both used to read "The router does not answer".
+- Fixed: Switching several ports, PoE outputs or transmit powers of one device within ten seconds, for example in a script, no longer undoes the change before. Each command writes the whole port or radio list, and it was built from the state before the first change.
+- Fixed: Switches for WiFi, firewall rules, policies, filters, VPN, UPnP, ports, PoE, locate and internet access of clients, the transmit power and the night mode times show their new state right away, like the LEDs already did. Before, a second change within ten seconds snapped back in the dashboard until the next refresh.
+- Fixed: A change sent while an update was running could show the old state for up to a minute.
 
 ## 26.12.4 – 20.12.2026
 

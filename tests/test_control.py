@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
+from unittest.mock import patch
 
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
@@ -392,3 +394,93 @@ async def test_display_color_with_bezel(hass: HomeAssistant, aioclient_mock: Aio
     assert hass.states.get("light.dream_router_7_display").attributes["rgb_color"] == (1, 57, 255)
     await call(hass, "light", "turn_on", "light.dream_router_7_display", rgb_color=[255, 0, 0])
     assert calls(aioclient_mock, "PATCH", "/api/system") == [{"lcmSettings": {"enabled": True, "color": "FF0000"}}]
+
+
+async def test_switch_states_follow_command(
+    hass: HomeAssistant, setup: MockConfigEntry, router: AiohttpClientMocker
+) -> None:
+    """Every switch shows what the router accepted right away, also while the refresh still waits (see test_led_...)."""
+    # First command: its refresh puts the coordinator's request debouncer into its 10 s cooldown
+    await call(hass, "light", "turn_on", "light.dream_router_7_display")
+    for entity_id in (
+        "switch.dream_router_7_wifi_example_guest",
+        "switch.dream_router_7_firewall_block_example",
+        "switch.dream_router_7_vpn_server_wireguard",
+        "switch.dream_router_7_upnp",
+        "switch.u7_lite_locate",
+        "switch.dream_router_7_port_4",
+        "switch.dream_router_7_port_1_poe",
+        "switch.example_phone_internet_access",
+    ):
+        before = hass.states.get(entity_id).state
+        after = "off" if before == "on" else "on"
+        await call(hass, "switch", f"turn_{after}", entity_id)
+        assert hass.states.get(entity_id).state == after, entity_id
+        await call(hass, "switch", f"turn_{before}", entity_id)
+        assert hass.states.get(entity_id).state == before, entity_id
+    entity_id = "select.dream_router_7_2_4_ghz_transmit_power"
+    await call(hass, "select", "select_option", entity_id, option="low")
+    assert hass.states.get(entity_id).state == "low"
+    entity_id = "time.dream_router_7_night_mode_start"
+    await hass.services.async_call("time", "set_value", {ATTR_ENTITY_ID: entity_id, "time": "21:15:00"}, blocking=True)
+    assert hass.states.get(entity_id).state == "21:15:00"
+
+
+async def test_quick_changes_do_not_undo_each_other(
+    hass: HomeAssistant, setup: MockConfigEntry, router: AiohttpClientMocker
+) -> None:
+    """Ports, bands and night mode are written as a whole list: the next command must contain the one before, even
+    while the refresh in between still waits. A script switching several ports used to undo all but the last."""
+    await call(hass, "light", "turn_on", "light.dream_router_7_display")  # starts the 10 s cooldown
+    url = "rest/device/gw0000000000000000000001"
+    await call(hass, "switch", "turn_off", "switch.dream_router_7_port_1_poe")
+    await call(hass, "switch", "turn_off", "switch.dream_router_7_port_4")
+    ports = {o["port_idx"]: o for o in calls(router, "PUT", url)[-1]["port_overrides"]}
+    assert ports[1]["poe_mode"] == "off"
+    assert ports[4]["port_security_enabled"] is True
+
+    await call(hass, "select", "select_option", "select.dream_router_7_2_4_ghz_transmit_power", option="low")
+    await call(hass, "select", "select_option", "select.dream_router_7_5_ghz_transmit_power", option="medium")
+    modes = {r["radio"]: r["tx_power_mode"] for r in calls(router, "PUT", url)[-1]["radio_table"]}
+    assert modes == {"ng": "low", "na": "medium", "6e": "auto"}
+
+    for name, value in (("start", "21:15:00"), ("end", "06:30:00")):
+        await hass.services.async_call(
+            "time",
+            "set_value",
+            {ATTR_ENTITY_ID: f"time.dream_router_7_night_mode_{name}", "time": value},
+            blocking=True,
+        )
+    night_mode = calls(router, "PATCH", "/api/system")[-1]["nightMode"]
+    assert (night_mode["onMinute"], night_mode["offMinute"]) == (21 * 60 + 15, 6 * 60 + 30)
+
+
+async def test_command_during_poll_still_fetches_everything(
+    hass: HomeAssistant, setup: MockConfigEntry, router: AiohttpClientMocker
+) -> None:
+    """A poll already running when a command is sent must not swallow the full refresh the command asks for."""
+    coordinator = setup.runtime_data
+    coordinator._round = 4  # a round that reads the settings, but not everything
+    release = asyncio.Event()
+    waiting = asyncio.Event()
+    known_clients = coordinator.client.known_clients
+
+    async def slow_known_clients() -> Any:
+        waiting.set()
+        await release.wait()
+        return await known_clients()
+
+    entity_id = "switch.dream_router_7_wifi_example_guest"
+    with patch.object(coordinator.client, "known_clients", slow_known_clients):
+        poll = hass.async_create_background_task(coordinator.async_refresh(), "poll")
+        await waiting.wait()  # WiFi networks and rules of this poll are read already
+        await call(hass, "switch", "turn_on", entity_id)
+        assert hass.states.get(entity_id).state == "on"
+        release.set()
+        await poll
+    # The older answer of that poll does not show the old state again
+    assert hass.states.get(entity_id).state == "on"
+    router.mock_calls.clear()
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert calls(router, "GET", "rest/wlanconf")

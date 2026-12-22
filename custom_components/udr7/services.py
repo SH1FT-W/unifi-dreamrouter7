@@ -13,9 +13,8 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.device_registry import format_mac
 import voluptuous as vol
 
-from .api import UdrClient
 from .const import DOMAIN
-from .coordinator import UdrConfigEntry
+from .coordinator import UdrConfigEntry, UdrCoordinator
 
 ATTR_CONFIG_ENTRY = "config_entry_id"
 ATTR_MAC = "mac"
@@ -53,12 +52,11 @@ def _mac(call: ServiceCall) -> str:
 
 
 def _handler(
-    hass: HomeAssistant, action: Callable[[UdrClient, ServiceCall, str], Awaitable[None]]
+    hass: HomeAssistant, action: Callable[[UdrCoordinator, ServiceCall, str], Awaitable[None]]
 ) -> Callable[[ServiceCall], Coroutine[Any, Any, None]]:
     async def handle(call: ServiceCall) -> None:
         coordinator = _entry(hass, call).runtime_data
-        mac = _mac(call)
-        await coordinator.async_command(lambda: action(coordinator.client, call, mac))
+        await action(coordinator, call, _mac(call))
 
     return handle
 
@@ -66,10 +64,14 @@ def _handler(
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     for name, schema, action in (
-        ("block_client", SCHEMA, lambda c, _call, mac: c.block_client(mac, True)),
-        ("unblock_client", SCHEMA, lambda c, _call, mac: c.block_client(mac, False)),
-        ("reconnect_client", SCHEMA, lambda c, _call, mac: c.reconnect_client(mac)),
-        ("authorize_guest", GUEST_SCHEMA, lambda c, call, mac: c.authorize_guest(mac, call.data.get(ATTR_MINUTES))),
-        ("unauthorize_guest", SCHEMA, lambda c, _call, mac: c.unauthorize_guest(mac)),
+        ("block_client", SCHEMA, lambda c, _call, mac: c.async_block_client(mac, True)),
+        ("unblock_client", SCHEMA, lambda c, _call, mac: c.async_block_client(mac, False)),
+        ("reconnect_client", SCHEMA, lambda c, _call, mac: c.async_command(lambda: c.client.reconnect_client(mac))),
+        (
+            "authorize_guest",
+            GUEST_SCHEMA,
+            lambda c, call, mac: c.async_command(lambda: c.client.authorize_guest(mac, call.data.get(ATTR_MINUTES))),
+        ),
+        ("unauthorize_guest", SCHEMA, lambda c, _call, mac: c.async_command(lambda: c.client.unauthorize_guest(mac))),
     ):
         hass.services.async_register(DOMAIN, name, _handler(hass, action), schema=schema)

@@ -9,6 +9,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .api import UdrData
 from .coordinator import UdrConfigEntry, UdrCoordinator
 from .entity import UdrEntity
 
@@ -50,4 +51,10 @@ class NightModeTime(UdrEntity, TimeEntity):
     async def async_set_value(self, value: time) -> None:
         # Die Oberfläche schickt immer beide Zeiten
         night_mode = {**self._night_mode, self._field: value.hour * 60 + value.minute}
-        await self.coordinator.async_command(lambda: self.coordinator.client.set_os({"nightMode": night_mode}))
+
+        def applied(data: UdrData) -> None:
+            data.os_settings["nightMode"] = night_mode
+
+        await self.coordinator.async_command(
+            lambda: self.coordinator.client.set_os({"nightMode": night_mode}), applied=applied
+        )

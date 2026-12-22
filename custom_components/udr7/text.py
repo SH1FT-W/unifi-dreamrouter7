@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from homeassistant.components.text import TextEntity, TextMode
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import Wlan
+from .api import UdrData, Wlan
 from .const import DOMAIN
 from .coordinator import UdrConfigEntry, UdrCoordinator
 from .entity import UdrEntity, track_new_items
@@ -61,4 +63,12 @@ class WlanPassword(UdrEntity, TextEntity):
         wlan = self.coordinator.data.wlans.get(self._id)
         if wlan is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="item_missing")
-        await self.coordinator.async_command(lambda: self.coordinator.client.set_wlan(wlan, x_passphrase=value))
+
+        def applied(data: UdrData) -> None:
+            # The QR code image follows right away
+            if (current := data.wlans.get(wlan.id)) is not None:
+                data.wlans[wlan.id] = replace(current, passphrase=value)
+
+        await self.coordinator.async_command(
+            lambda: self.coordinator.client.set_wlan(wlan, x_passphrase=value), applied=applied
+        )

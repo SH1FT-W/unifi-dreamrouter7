@@ -286,6 +286,11 @@ def parse_device(raw: dict[str, Any]) -> Device:
     )
 
 
+def with_changes(device: Device, changes: dict[str, Any]) -> Device:
+    """Device as it looks once the router has applied `changes` (fields of stat/device)."""
+    return parse_device({**device.raw, **changes})
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Clients (stat/sta: gerade verbunden; rest/user: alle bekannten mit Name, Sperre, fester IP)
 
@@ -900,20 +905,22 @@ class UdrClient:
         await self._devmgr("speedtest")
 
     async def update_device(self, device: Device, changes: dict[str, Any]) -> None:
-        """Einstellungen eines Geräts ändern (LED, Ports, Funk); nur die geänderten Felder."""
+        """Change settings of a device (LED, ports, radio); only the changed fields."""
         await self._api("PUT", f"rest/device/{device.id}", changes)
 
     async def set_led(
         self, device: Device, *, on: bool, color: str | None = None, brightness: int | None = None
-    ) -> None:
+    ) -> dict[str, Any]:
+        """Set the status LED; returns the changed fields (like set_port and set_radio, see with_changes)."""
         changes: dict[str, Any] = {"led_override": "on" if on else "off"}
         if color is not None:
             changes["led_override_color"] = color
         if brightness is not None:
             changes["led_override_color_brightness"] = brightness
         await self.update_device(device, changes)
+        return changes
 
-    async def set_port(self, device: Device, port: int, **settings: Any) -> None:
+    async def set_port(self, device: Device, port: int, **settings: Any) -> dict[str, Any]:
         """Port-Einstellung (forward, poe_mode …) in port_overrides setzen; die Liste wird als Ganzes ersetzt,
         die übrigen Ports bleiben, wie sie sind."""
         overrides = [dict(o) for o in as_list(device.raw.get("port_overrides"))]
@@ -926,34 +933,40 @@ class UdrClient:
                 current["portconf_id"] = table["portconf_id"]
             overrides.append(current)
         current.update(settings)
-        await self.update_device(device, {"port_overrides": overrides})
+        changes = {"port_overrides": overrides}
+        await self.update_device(device, changes)
+        return changes
 
-    async def disable_port(self, device: Device, port: int) -> dict[str, Any] | None:
+    async def disable_port(self, device: Device, port: int) -> tuple[dict[str, Any], dict[str, Any] | None]:
         """Port sperren wie die offizielle UniFi-Integration (port_security_enabled ohne erlaubte MAC).
 
         Die Network-App baut den Eintrag dabei um (Netz entfernt, forward "disabled"); zurück geht es nur über den
-        alten Eintrag. Deshalb gibt die Methode ihn zurück (None = Port hatte keinen eigenen Eintrag)."""
+        alten Eintrag. Deshalb gibt die Methode ihn zurück (None = Port hatte keinen eigenen Eintrag), davor die
+        geänderten Felder."""
         previous = next(
             (dict(o) for o in as_list(device.raw.get("port_overrides")) if _int(o.get("port_idx")) == port), None
         )
-        await self.set_port(device, port, port_security_enabled=True)
-        return previous
+        return await self.set_port(device, port, port_security_enabled=True), previous
 
-    async def enable_port(self, device: Device, port: int, previous: dict[str, Any] | None) -> None:
+    async def enable_port(self, device: Device, port: int, previous: dict[str, Any] | None) -> dict[str, Any]:
         """Port wieder freigeben: den gemerkten Eintrag zurückschreiben; ohne ihn den Eintrag entfernen, dann gilt
         die Standardeinstellung des Ports (alle Netze)."""
         overrides = [dict(o) for o in as_list(device.raw.get("port_overrides")) if _int(o.get("port_idx")) != port]
         if previous is not None and not previous.get("port_security_enabled"):
             overrides.append(dict(previous))
-        await self.update_device(device, {"port_overrides": overrides})
+        changes = {"port_overrides": overrides}
+        await self.update_device(device, changes)
+        return changes
 
-    async def set_radio(self, device: Device, band: str, **settings: Any) -> None:
+    async def set_radio(self, device: Device, band: str, **settings: Any) -> dict[str, Any]:
         """Funk-Einstellung (tx_power_mode …) eines Bands; die anderen Bänder bleiben, wie sie sind."""
         radios = [dict(r) for r in as_list(device.raw.get("radio_table"))]
         for radio in radios:
             if radio.get("radio") == band:
                 radio.update(settings)
-        await self.update_device(device, {"radio_table": radios})
+        changes = {"radio_table": radios}
+        await self.update_device(device, changes)
+        return changes
 
     # --- Clients -----------------------------------------------------------------------------------------------------
 

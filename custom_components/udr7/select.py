@@ -62,6 +62,6 @@ class TxPowerSelect(DeviceEntity, SelectEntity):
         device = self.device
         if device is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="item_missing")
-        await self.coordinator.async_command(
-            lambda: self.coordinator.client.set_radio(device, self._band, tx_power_mode=option)
+        await self.coordinator.async_change_device(
+            device, lambda: self.coordinator.client.set_radio(device, self._band, tx_power_mode=option)
         )
